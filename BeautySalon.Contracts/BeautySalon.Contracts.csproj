@@ -7,9 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Dtos\" />
-    <Folder Include="Analytics\" />
-    <Folder Include="Interfaces\" />
+    <ProjectReference Include="..\BeautySalon.Enums\BeautySalon.Enums.csproj" />
   </ItemGroup>
 
 </Project>
