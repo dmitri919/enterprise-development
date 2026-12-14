@@ -1,8 +1,11 @@
 <Solution>
-  <Project Path="BeautySalon.Api/BeautySalon.Api.csproj" Id="a2205b64-b13c-4b49-85a0-a7f2d53554c2" />
-  <Project Path="BeautySalon.AppHost/BeautySalon.AppHost.csproj" Id="c7bbc815-9b4e-47c4-9c88-526f19c3d3c6" />
-  <Project Path="BeautySalon.Application/BeautySalon.Application.csproj" Id="8f6298c0-935e-4bcd-8732-d8e5642ea73d" />
-  <Project Path="BeautySalon.Contracts/BeautySalon.Contracts.csproj" Id="3d77dac6-fc28-489b-bab9-bdac5a2d6f04" />
+  <Project Path="BeautySalon.Api/BeautySalon.Api.csproj" Id="c3614993-eab2-439a-89e0-4e088b53a163" />
+  <Project Path="BeautySalon.AppHost/BeautySalon.AppHost.ApiService/BeautySalon.AppHost.ApiService.csproj" />
+  <Project Path="BeautySalon.AppHost/BeautySalon.AppHost.AppHost/BeautySalon.AppHost.csproj" Id="1e2a002e-6934-4e04-8fc6-6dc0f5941272" />
+  <Project Path="BeautySalon.AppHost/BeautySalon.AppHost.ServiceDefaults/BeautySalon.AppHost.ServiceDefaults.csproj" />
+  <Project Path="BeautySalon.AppHost/BeautySalon.AppHost.Web/BeautySalon.AppHost.Web.csproj" />
+  <Project Path="BeautySalon.Application/BeautySalon.Application.csproj" Id="17b8d102-eef5-4427-97a5-6b556589a232" />
+  <Project Path="BeautySalon.Contracts/BeautySalon.Contracts.csproj" Id="937785d1-11e3-487c-abc2-ebae31d748f9" />
   <Project Path="BeautySalon.Domain/BeautySalon.Domain.csproj">
     <BuildDependency Project="BeautySalon.Enums/BeautySalon.Enums.csproj" />
   </Project>

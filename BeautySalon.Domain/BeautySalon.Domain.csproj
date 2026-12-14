@@ -10,8 +10,4 @@
     <ProjectReference Include="..\BeautySalon.Enums\BeautySalon.Enums.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Data\" />
-  </ItemGroup>
-
 </Project>
