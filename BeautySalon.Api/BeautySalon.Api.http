@@ -1,6 +1,340 @@
 @BeautySalon.Api_HostAddress = http://localhost:5210
 
-GET {{BeautySalon.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+@host = https://localhost:7109
+@missing = 9999
 
-###
+### ___Аналитика___
+# 1. Мастера со стажем >= 5 лет: 200 (ожидаем Id 11,13,14,16,18,20)
+GET {{host}}/api/analytics/experienced-masters
+
+### 2. Окошки мастера 11 за сегодня: 200 (10:00–11:30, 13:00–13:30, 14:30–16:00)
+GET {{host}}/api/analytics/masters/11/free-slots
+
+### 2b. Окошки несуществующего мастера: 404
+GET {{host}}/api/analytics/masters/{{missing}}/free-slots
+
+### 3. Топ-5 услуг: 200 (21:4, 22:3, 23:2, 24:2, 25:2)
+GET {{host}}/api/analytics/top-services
+
+### 4. Повторные записи за месяц: 200 (клиенты 1,2,3,4,8; всего повторов 5)
+GET {{host}}/api/analytics/repeat-appointments
+
+### 5. Клиенты нескольких мастеров по дате рождения: 200 (порядок: 4,2,8,1,3)
+GET {{host}}/api/analytics/multi-master-clients
+
+
+### ___Clients___
+### Все клиенты: 200 (10 шт.)
+GET {{host}}/api/clients
+
+### Клиент по Id: 200 (Иванова Мария)
+GET {{host}}/api/clients/1
+
+### Несуществующий клиент: 404
+GET {{host}}/api/clients/{{missing}}
+
+### Создать клиента: 201 (новый Id = 11, заголовок Location)
+POST {{host}}/api/clients
+Content-Type: application/json
+
+{
+  "fullName": "Смирнова Ольга Павловна",
+  "gender": "Female",
+  "birthDate": "1996-04-12",
+  "phoneNumber": "+79993330001",
+  "loyaltyPoints": 5
+}
+
+### Получить созданного: 200
+GET {{host}}/api/clients/11
+
+### Обновить созданного: 204
+PUT {{host}}/api/clients/11
+Content-Type: application/json
+
+{
+  "fullName": "Смирнова Ольга Павловна",
+  "gender": "Female",
+  "birthDate": "1996-04-12",
+  "phoneNumber": "+79993330001",
+  "loyaltyPoints": 20
+}
+
+### Обновить несуществующего: 404
+PUT {{host}}/api/clients/{{missing}}
+Content-Type: application/json
+
+{
+  "fullName": "Смирнова Ольга Павловна",
+  "gender": "Female",
+  "birthDate": "1996-04-12",
+  "phoneNumber": "+79993330001",
+  "loyaltyPoints": 20
+}
+
+### Удалить созданного: 204
+DELETE {{host}}/api/clients/11
+
+### Удалить несуществующего: 404
+DELETE {{host}}/api/clients/{{missing}}
+
+### Записи клиента 1: 200 (записи 31, 35)
+GET {{host}}/api/clients/1/appointments
+
+### Записи клиента без записейЖ 200 (пусто [])
+GET {{host}}/api/clients/10/appointments
+
+### Записи несуществующего клиента: 404
+GET {{host}}/api/clients/{{missing}}/appointments
+
+### Мастера клиента 1: 200 (мастера 11, 12)
+GET {{host}}/api/clients/1/masters
+
+### Мастера несуществующего клиента: 404
+GET {{host}}/api/clients/{{missing}}/masters
+
+
+# ___Masters___
+### Все мастера: 200 (10 шт.)
+GET {{host}}/api/masters
+
+### Мастер по Id: 200 (Петрова Анна)
+GET {{host}}/api/masters/11
+
+### Создать мастера: 201 (новый Id = 21, паспорт уникален)
+POST {{host}}/api/masters
+Content-Type: application/json
+
+{
+  "fullName": "Николаева Вера Андреевна",
+  "gender": "Female",
+  "birthDate": "1993-07-22",
+  "phoneNumber": "+79992220099",
+  "passportNumber": "4321 123456",
+  "experienceYears": 6,
+  "specializations": [ "Мастер маникюра", "Педикюр" ]
+}
+
+### Получить созданного: 200
+GET {{host}}/api/masters/21
+
+### Обновить созданного: 204
+PUT {{host}}/api/masters/21
+Content-Type: application/json
+
+{
+  "fullName": "Николаева Вера Андреевна",
+  "gender": "Female",
+  "birthDate": "1993-07-22",
+  "phoneNumber": "+79992220099",
+  "passportNumber": "4321 123456",
+  "experienceYears": 7,
+  "specializations": [ "Мастер маникюра", "Педикюр" ]
+}
+
+### Обновить несуществующего: 404
+PUT {{host}}/api/masters/{{missing}}
+Content-Type: application/json
+
+{
+  "fullName": "Николаева Вера Андреевна",
+  "gender": "Female",
+  "birthDate": "1993-07-22",
+  "phoneNumber": "+79992220099",
+  "passportNumber": "4321 123456",
+  "experienceYears": 7,
+  "specializations": [ "Мастер маникюра", "Педикюр" ]
+}
+
+### Удалить созданного (нет связей): 204
+DELETE {{host}}/api/masters/21
+
+### Удалить несуществующего: 404
+DELETE {{host}}/api/masters/{{missing}}
+
+# Удалить сидового мастера со связями → 400
+# DELETE {{host}}/api/masters/11
+
+### Записи мастера 11: 200 (записи 31,32,33,34)
+GET {{host}}/api/masters/11/appointments
+
+### Записи несуществующего мастера: 404
+GET {{host}}/api/masters/{{missing}}/appointments
+
+### Клиенты мастера 11: 200 (клиенты 1,2,3,4)
+GET {{host}}/api/masters/11/clients
+
+### Клиенты несуществующего мастера: 404
+GET {{host}}/api/masters/{{missing}}/clients
+
+
+### ___Services___
+### Все услуги: 200 (10 шт.)
+GET {{host}}/api/services
+
+### Услуга по Id: 200 (Маникюр классический)
+GET {{host}}/api/services/21
+
+### Несуществующая услуга: 404
+GET {{host}}/api/services/{{missing}}
+
+### Создать услугу: 201 (новый Id = 31)
+POST {{host}}/api/services
+Content-Type: application/json
+
+{
+  "name": "Массаж спины",
+  "category": "Massage",
+  "price": 2500,
+  "durationMinutes": 60
+}
+
+### Получить созданную: 200
+GET {{host}}/api/services/31
+
+### Обновить созданную: 204
+PUT {{host}}/api/services/31
+Content-Type: application/json
+
+{
+  "name": "Массаж спины",
+  "category": "Massage",
+  "price": 2700,
+  "durationMinutes": 75
+}
+
+### Обновить несуществующую: 404
+PUT {{host}}/api/services/{{missing}}
+Content-Type: application/json
+
+{
+  "name": "Массаж спины",
+  "category": "Massage",
+  "price": 2700,
+  "durationMinutes": 75
+}
+
+### Удалить созданную (нет связей): 204
+DELETE {{host}}/api/services/31
+
+### Удалить несуществующую: 404
+DELETE {{host}}/api/services/{{missing}}
+
+### Записи на услугу 21: 200 (записи 31,33,35,38)
+GET {{host}}/api/services/21/appointments
+
+### Записи на несуществующую услугу: 404
+GET {{host}}/api/services/{{missing}}/appointments
+
+
+### ___Appointments___
+### Все записи: 200 (14 шт.)
+GET {{host}}/api/appointments
+
+### Запись по Id: 200 (запись 31)
+GET {{host}}/api/appointments/31
+
+### Несуществующая запись: 404
+GET {{host}}/api/appointments/{{missing}}
+
+### Создать запись (мастер свободен в 2027): 201 (новый Id = 45)
+POST {{host}}/api/appointments
+Content-Type: application/json
+
+{
+  "clientId": 1,
+  "masterId": 11,
+  "serviceId": 21,
+  "startDateTime": "2027-01-15T10:00:00",
+  "isRegularClient": true
+}
+
+### Создать запись в занятое время (пересечение с записью 45): 400
+POST {{host}}/api/appointments
+Content-Type: application/json
+
+{
+  "clientId": 2,
+  "masterId": 11,
+  "serviceId": 21,
+  "startDateTime": "2027-01-15T10:30:00",
+  "isRegularClient": false
+}
+
+### Создать запись с несуществующим клиентом: 400
+POST {{host}}/api/appointments
+Content-Type: application/json
+
+{
+  "clientId": 9999,
+  "masterId": 11,
+  "serviceId": 21,
+  "startDateTime": "2027-02-01T10:00:00"
+}
+
+### Обновить запись 45 (перенос на свободное время): 204
+PUT {{host}}/api/appointments/45
+Content-Type: application/json
+
+{
+  "clientId": 1,
+  "masterId": 11,
+  "serviceId": 21,
+  "startDateTime": "2027-01-15T12:00:00",
+  "isRegularClient": true
+}
+
+### Обновить несуществующую запись: 404
+PUT {{host}}/api/appointments/{{missing}}
+Content-Type: application/json
+
+{
+  "clientId": 1,
+  "masterId": 11,
+  "serviceId": 21,
+  "startDateTime": "2027-01-15T12:00:00",
+  "isRegularClient": true
+}
+
+### Удалить запись 45: 204
+DELETE {{host}}/api/appointments/45
+
+### Удалить несуществующую запись: 404
+DELETE {{host}}/api/appointments/{{missing}}
+
+
+### ___Невалидное тело___
+### Клиент с невалидным телефоном: 400
+POST {{host}}/api/clients
+Content-Type: application/json
+
+{
+  "fullName": "Тест Тест Тест",
+  "gender": "Female",
+  "birthDate": "1996-04-12",
+  "phoneNumber": "123456789",
+  "loyaltyPoints": 5
+}
+
+### Мастер с дубликатом паспорта: 400
+POST {{host}}/api/masters
+Content-Type: application/json
+
+{
+  "fullName": "Дубликат Паспорта Тест",
+  "gender": "Male",
+  "birthDate": "1990-01-01",
+  "phoneNumber": "+79992220098",
+  "passportNumber": "1234 567890",
+  "experienceYears": 5,
+  "specializations": [ "Парикмахер" ]
+}
+
+### Удалить сидового клиента со связями: 400 (хук целостности)
+DELETE {{host}}/api/clients/1
+
+### Удалить сидового мастера со связями: 400
+DELETE {{host}}/api/masters/11
+
+### Удалить сидовую услугу со связями: 400
+DELETE {{host}}/api/services/21

@@ -5,9 +5,17 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
+	
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+	<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.1.4" />
+  </ItemGroup>
+	
+  <ItemGroup>
+    <ProjectReference Include="..\BeautySalon.Application\BeautySalon.Application.csproj" />
+	<ProjectReference Include="..\BeautySalon.Contracts\BeautySalon.Contracts.csproj" />
+	<ProjectReference Include="..\BeautySalon.Infrastructure.InMemory\BeautySalon.Infrastructure.InMemory.csproj" />
+	<ProjectReference Include="..\BeautySalon.ServiceDefaults\BeautySalon.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>
