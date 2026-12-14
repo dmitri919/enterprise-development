@@ -1,11 +1,12 @@
-﻿using BeautySalon.Enums;
+﻿using BeautySalon.Domain.Interfaces;
+using BeautySalon.Enums;
 
 namespace BeautySalon.Domain.Models;
 
 /// <summary>
 /// Услуги салона красоты
 /// </summary>
-public class Service
+public class Service : IEntity
 {
     /// <summary>
     /// Уникальный идентификатор услуги

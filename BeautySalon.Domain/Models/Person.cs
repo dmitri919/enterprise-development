@@ -1,11 +1,12 @@
-﻿using BeautySalon.Enums;
+﻿using BeautySalon.Domain.Interfaces;
+using BeautySalon.Enums;
 
 namespace BeautySalon.Domain.Models;
 
 /// <summary>
 /// Базовый класс для клиентов и мастеров
 /// </summary>
-public abstract class Person
+public abstract class Person : IEntity
 {
     /// <summary>
     /// Уникальный идентификатор персоны

@@ -1,9 +1,11 @@
-﻿namespace BeautySalon.Domain.Models;
+﻿using BeautySalon.Domain.Interfaces;
+
+namespace BeautySalon.Domain.Models;
 
 /// <summary>
 /// Запись клиента на услугу к мастеру.
 /// </summary>
-public class Appointment
+public class Appointment : IEntity
 {
     /// <summary>
     /// Уникальный идентификатор записи

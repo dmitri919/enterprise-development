@@ -7,8 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Services\" />
-    <Folder Include="Mapping\" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BeautySalon.Contracts\BeautySalon.Contracts.csproj" />
+    <ProjectReference Include="..\BeautySalon.Domain\BeautySalon.Domain.csproj" />
   </ItemGroup>
 
 </Project>
