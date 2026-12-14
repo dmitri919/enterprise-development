@@ -71,4 +71,11 @@ public sealed class ClientService(
         Logger.LogInformation("Клиент {ClientId}: найдено {Count} мастеров", clientId, result.Count);
         return result;
     }
+
+    protected override async Task ValidateDeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        if (appointments.Any(a => a.ClientId == id))
+            throw new ValidationException($"Нельзя удалить клиента {id}: есть связанные записи");
+    }
 }

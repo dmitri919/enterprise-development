@@ -4,6 +4,7 @@ using BeautySalon.Contracts.Interfaces;
 using BeautySalon.Domain.Interfaces;
 using BeautySalon.Domain.Models;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel.DataAnnotations;
 
 namespace BeautySalon.Application.Services;
 
@@ -35,5 +36,12 @@ public sealed class ServiceService(
 
         Logger.LogInformation("Услуга {ServiceId}: найдено {Count} записей", serviceId, result.Count);
         return result;
+    }
+
+    protected override async Task ValidateDeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        if (appointments.Any(a => a.ServiceId == id))
+            throw new ValidationException($"Нельзя удалить услугу {id}: есть связанные записи");
     }
 }

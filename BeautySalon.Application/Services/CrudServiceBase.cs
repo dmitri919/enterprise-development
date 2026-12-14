@@ -67,13 +67,20 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
         return true;
     }
 
+    /// <summary>Хук проверки целостности перед удалением.</summary>
+    protected virtual Task ValidateDeleteAsync(int id, CancellationToken cancellationToken) => Task.CompletedTask;
+
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
-        var deleted = await Repository.DeleteAsync(id, cancellationToken);
-        if (deleted)
-            Logger.LogInformation("Удалён {Entity} с Id {Id}", EntityName, id);
-        else
+        if (await Repository.GetByIdAsync(id, cancellationToken) is null)
+        {
             Logger.LogWarning("Удаление: {Entity} с Id {Id} не найден", EntityName, id);
-        return deleted;
+            return false;
+        }
+
+        await ValidateDeleteAsync(id, cancellationToken);
+        await Repository.DeleteAsync(id, cancellationToken);
+        Logger.LogInformation("Удалён {Entity} с Id {Id}", EntityName, id);
+        return true;
     }
 }

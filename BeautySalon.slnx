@@ -11,6 +11,7 @@
   </Project>
   <Project Path="BeautySalon.Enums/BeautySalon.Enums.csproj" Id="879a7de8-4080-4664-a9c6-01bc3a4c387c" />
   <Project Path="BeautySalon.Infrastructure.InMemory/BeautySalon.Infrastructure.InMemory.csproj" Id="02495b35-ec3a-41cc-95c2-9ad526ecf388" />
+  <Project Path="BeautySalon.ServiceDefaults/BeautySalon.ServiceDefaults.csproj" />
   <Project Path="BeautySalon.Tests/BeautySalon.Tests.csproj">
     <BuildDependency Project="BeautySalon.Enums/BeautySalon.Enums.csproj" />
   </Project>

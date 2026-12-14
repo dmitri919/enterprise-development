@@ -71,4 +71,11 @@ public sealed class MasterService(
         Logger.LogInformation("Мастер {MasterId}: найдено {Count} клиентов", masterId, result.Count);
         return result;
     }
+
+    protected override async Task ValidateDeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        if (appointments.Any(a => a.MasterId == id))
+            throw new ValidationException($"Нельзя удалить мастера {id}: есть связанные записи");
+    }
 }
