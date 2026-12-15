@@ -2,9 +2,11 @@ using BeautySalon.Api.Infrastructure;
 using BeautySalon.Application;
 using BeautySalon.Application.Services;
 using BeautySalon.Infrastructure.InMemory;
+using BeautySalon.ServiceDefaults;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddServiceDefaults();
 
 builder.Services.AddApplication();
 builder.Services.AddInMemoryInfrastructure();
@@ -19,6 +21,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
+app.MapDefaultEndpoints();
 
 app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())

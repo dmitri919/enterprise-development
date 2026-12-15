@@ -30,7 +30,8 @@ public static class MasterMapping
         master.BirthDate = dto.BirthDate;
         master.PhoneNumber = dto.PhoneNumber;
         master.PassportNumber = dto.PassportNumber;
-        master.Specializations = new HashSet<string>(dto.Specializations, StringComparer.OrdinalIgnoreCase);
+        master.Specializations.Clear();
+        foreach (var spec in dto.Specializations) master.Specializations.Add(spec);
         master.ExperienceYears = dto.ExperienceYears;
     }
 }

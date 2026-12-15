@@ -2,7 +2,7 @@
 
 namespace BeautySalon.Contracts.Dtos;
 
-/// <summary>Данные для создания/обновления записи. Id назначает сервер./// </summary>
+/// <summary>Данные для создания/обновления записи. Id назначает сервер.</summary>
 public sealed record CreateUpdateAppointmentDto
 {
     /// <summary>Идентификатор клиента.</summary>
