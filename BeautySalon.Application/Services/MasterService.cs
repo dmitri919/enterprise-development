@@ -13,15 +13,21 @@ public sealed class MasterService(
     IRepository<Client> clientRepository,
     IRepository<Master> repository,
     IRepository<Appointment> appointmentRepository,
-    ILogger<MasterService> logger)
+    ILogger<MasterService> logger,
+    TimeProvider timeProvider)
     : CrudServiceBase<Master, MasterDto, CreateUpdateMasterDto>(repository, logger), IMasterService
 {
     protected override MasterDto ToDto(Master entity) => entity.ToDto();
     protected override Master ToEntity(CreateUpdateMasterDto dto) => dto.ToEntity();
-    protected override void ApplyTo(CreateUpdateMasterDto dto, Master entity) => dto.ApplyTo(entity);
 
     protected override async Task ValidateAsync(CreateUpdateMasterDto dto, int? updatingId, CancellationToken cancellationToken)
     {
+        if (dto.BirthDate > DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime))
+            throw new ValidationException("Дата рождения не может быть в будущем");
+
+        if (dto.Specializations.Any(string.IsNullOrWhiteSpace))
+            throw new ValidationException("Специализации не могут быть пустыми строками");
+
         var masters = await Repository.GetAllAsync(cancellationToken);
         if (masters.Any(m => m.Id != updatingId &&
                              string.Equals(m.PassportNumber, dto.PassportNumber, StringComparison.OrdinalIgnoreCase)))

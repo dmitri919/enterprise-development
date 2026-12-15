@@ -1,6 +1,5 @@
 using BeautySalon.Api.Infrastructure;
 using BeautySalon.Application;
-using BeautySalon.Application.Services;
 using BeautySalon.Infrastructure.InMemory;
 using BeautySalon.ServiceDefaults;
 using System.Text.Json.Serialization;

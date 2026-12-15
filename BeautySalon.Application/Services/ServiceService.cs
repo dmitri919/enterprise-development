@@ -17,7 +17,6 @@ public sealed class ServiceService(
 {
     protected override ServiceDto ToDto(Service entity) => entity.ToDto();
     protected override Service ToEntity(CreateUpdateServiceDto dto) => dto.ToEntity();
-    protected override void ApplyTo(CreateUpdateServiceDto dto, Service entity) => dto.ApplyTo(entity);
 
     public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(int serviceId, CancellationToken cancellationToken = default)
     {

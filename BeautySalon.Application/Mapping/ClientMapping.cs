@@ -19,13 +19,4 @@ public static class ClientMapping
         PhoneNumber = dto.PhoneNumber,
         LoyaltyPoints = dto.LoyaltyPoints
     };
-
-    public static void ApplyTo(this CreateUpdateClientDto dto, Client client)
-    {
-        client.FullName = dto.FullName;
-        client.Gender = dto.Gender;
-        client.BirthDate = dto.BirthDate;
-        client.PhoneNumber = dto.PhoneNumber;
-        client.LoyaltyPoints = dto.LoyaltyPoints;
-    }
 }

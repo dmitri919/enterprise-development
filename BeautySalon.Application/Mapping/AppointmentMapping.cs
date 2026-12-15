@@ -19,13 +19,4 @@ public static class AppointmentMapping
         StartDateTime = dto.StartDateTime,
         IsRegularClient = dto.IsRegularClient
     };
-
-    public static void ApplyTo(this CreateUpdateAppointmentDto dto, Appointment appointment)
-    {
-        appointment.ClientId = dto.ClientId;
-        appointment.MasterId = dto.MasterId;
-        appointment.ServiceId = dto.ServiceId;
-        appointment.StartDateTime = dto.StartDateTime;
-        appointment.IsRegularClient = dto.IsRegularClient;
-    }
 }

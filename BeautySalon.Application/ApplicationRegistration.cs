@@ -3,7 +3,7 @@ using BeautySalon.Contracts.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace BeautySalon.Application.Services;
+namespace BeautySalon.Application;
 
 /// <summary>Регистрация служб приложения.</summary>
 public static class ApplicationRegistration

@@ -16,10 +16,10 @@ public sealed record CreateUpdateServiceDto
     public required ServiceCategory Category { get; init; }
 
     /// <summary>Стоимость в рублях.</summary>
-    [Range(typeof(decimal), "0", "100000")]
+    [Range(typeof(decimal), "1", "100000")]
     public required decimal Price { get; init; }
 
-    /// <summary>Длительность в минутах (0–720).</summary>
-    [Range(0, 720)]
+    /// <summary>Длительность в минутах (1–720).</summary>
+    [Range(1, 720)]
     public required int DurationMinutes { get; init; }
 }

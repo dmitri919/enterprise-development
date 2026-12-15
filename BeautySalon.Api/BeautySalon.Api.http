@@ -81,7 +81,7 @@ DELETE {{host}}/api/clients/{{missing}}
 ### Записи клиента 1: 200 (записи 31, 35)
 GET {{host}}/api/clients/1/appointments
 
-### Записи клиента без записейЖ 200 (пусто [])
+### Записи клиента без записей 200 (пусто [])
 GET {{host}}/api/clients/10/appointments
 
 ### Записи несуществующего клиента: 404

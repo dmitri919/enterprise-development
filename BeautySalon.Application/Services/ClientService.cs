@@ -19,7 +19,6 @@ public sealed class ClientService(
 {
     protected override ClientDto ToDto(Client entity) => entity.ToDto();
     protected override Client ToEntity(CreateUpdateClientDto dto) => dto.ToEntity();
-    protected override void ApplyTo(CreateUpdateClientDto dto, Client entity) => dto.ApplyTo(entity);
 
     protected override Task ValidateAsync(CreateUpdateClientDto dto, int? updatingId, CancellationToken cancellationToken)
     {

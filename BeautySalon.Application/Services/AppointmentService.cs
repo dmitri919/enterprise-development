@@ -19,7 +19,6 @@ public sealed class AppointmentService(
 {
     protected override AppointmentDto ToDto(Appointment entity) => entity.ToDto();
     protected override Appointment ToEntity(CreateUpdateAppointmentDto dto) => dto.ToEntity();
-    protected override void ApplyTo(CreateUpdateAppointmentDto dto, Appointment entity) => dto.ApplyTo(entity);
 
     protected override async Task ValidateAsync(CreateUpdateAppointmentDto dto, int? updatingId, CancellationToken cancellationToken)
     {

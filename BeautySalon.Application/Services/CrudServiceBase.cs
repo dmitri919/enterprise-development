@@ -19,7 +19,6 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
 
     protected abstract TDto ToDto(TEntity entity);
     protected abstract TEntity ToEntity(TCreateUpdateDto dto);
-    protected abstract void ApplyTo(TCreateUpdateDto dto, TEntity entity);
 
     /// <summary>Хук валидации перед созданием/обновлением. updatingId = null при создании.</summary>
     protected virtual Task ValidateAsync(TCreateUpdateDto dto, int? updatingId, CancellationToken cancellationToken) =>
@@ -53,16 +52,18 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
 
     public async Task<bool> UpdateAsync(int id, TCreateUpdateDto dto, CancellationToken cancellationToken = default)
     {
-        var entity = await Repository.GetByIdAsync(id, cancellationToken);
-        if (entity is null)
+        if (await Repository.GetByIdAsync(id, cancellationToken) is null)
         {
             Logger.LogWarning("Обновление: {Entity} с Id {Id} не найден", EntityName, id);
             return false;
         }
 
         await ValidateAsync(dto, id, cancellationToken);
-        ApplyTo(dto, entity);
-        await Repository.UpdateAsync(entity, cancellationToken);
+
+        var updated = ToEntity(dto);
+        updated.Id = id;
+        await Repository.UpdateAsync(updated, cancellationToken);
+
         Logger.LogInformation("Обновлён {Entity} с Id {Id}", EntityName, id);
         return true;
     }
