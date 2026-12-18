@@ -15,7 +15,6 @@
     <ProjectReference Include="..\BeautySalon.Application\BeautySalon.Application.csproj" />
 	<ProjectReference Include="..\BeautySalon.Contracts\BeautySalon.Contracts.csproj" />
 	<ProjectReference Include="..\BeautySalon.Infrastructure.InMemory\BeautySalon.Infrastructure.InMemory.csproj" />
-	<ProjectReference Include="..\BeautySalon.ServiceDefaults\BeautySalon.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>
