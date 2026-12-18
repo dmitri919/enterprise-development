@@ -5,62 +5,108 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BeautySalon.Api.Controllers;
 
-/// <summary>Аналитические запросы.</summary>
+/// <summary>
+/// Предоставляет результаты аналитических запросов салона.
+/// </summary>
+/// <param name="service">Служба аналитических запросов.</param>
+/// <param name="timeProvider">Источник текущей даты и времени.</param>
+/// <param name="logger">Журнал запросов контроллера.</param>
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
+[ProducesResponseType(StatusCodes.Status500InternalServerError)]
 public class AnalyticsController(
     IAnalyticsService service,
     TimeProvider timeProvider,
     ILogger<AnalyticsController> logger) : ControllerBase
 {
-    /// <summary>1. Мастера со стажем не менее 5 лет.</summary>
+    /// <summary>
+    /// Возвращает мастеров со стажем работы не менее пяти лет.
+    /// </summary>
     [HttpGet("experienced-masters")]
-    [ProducesResponseType(typeof(IReadOnlyList<MasterDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<MasterDto>>> GetExperiencedMasters(CancellationToken ct)
+    [ProducesResponseType(
+        typeof(IReadOnlyList<MasterDto>),
+        StatusCodes.Status200OK)]
+    public ActionResult<IReadOnlyList<MasterDto>> GetExperiencedMasters()
     {
-        logger.LogInformation("GET api/analytics/experienced-masters");
-        return Ok(await service.GetExperiencedMasters(ct));
+        logger.LogInformation(
+            "GET api/analytics/experienced-masters");
+
+        return Ok(service.GetExperiencedMasters());
     }
 
-    /// <summary>2. Окошки мастера за дату (сегодня).</summary>
+    /// <summary>
+    /// Возвращает свободные интервалы между записями мастера.
+    /// </summary>
+    /// <param name="masterId">Идентификатор мастера.</param>
+    /// <param name="date">
+    /// Дата посещения. По умолчанию используется текущая дата.
+    /// </param>
     [HttpGet("masters/{masterId:int}/free-slots")]
-    [ProducesResponseType(typeof(IReadOnlyList<FreeSlotDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(
+        typeof(IReadOnlyList<FreeSlotDto>),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<FreeSlotDto>>> GetFreeSlots(
-        int masterId, [FromQuery] DateOnly? date, CancellationToken ct)
+    public ActionResult<IReadOnlyList<FreeSlotDto>> GetFreeSlots(
+        int masterId,
+        [FromQuery] DateOnly? date)
     {
-        var day = date ?? DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
-        logger.LogInformation("GET api/analytics/masters/{MasterId}/free-slots на {Date}", masterId, day);
+        var day = date ??
+            DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
 
-        var result = await service.GetFreeSlots(masterId, day, ct);
+        logger.LogInformation(
+            "Получение свободных интервалов мастера {MasterId} на {Date}",
+            masterId, day);
+
+        var result = service.GetFreeSlots(masterId, day);
+
         return result is null ? NotFound() : Ok(result);
     }
 
-    /// <summary>3. Топ-5 популярных услуг.</summary>
+    /// <summary>
+    /// Возвращает пять наиболее популярных услуг салона.
+    /// </summary>
     [HttpGet("top-services")]
-    [ProducesResponseType(typeof(IReadOnlyList<PopularServiceDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<PopularServiceDto>>> GetTopServices(CancellationToken ct)
+    [ProducesResponseType(
+        typeof(IReadOnlyList<PopularServiceDto>),
+        StatusCodes.Status200OK)]
+    public ActionResult<IReadOnlyList<PopularServiceDto>> GetTopServices()
     {
         logger.LogInformation("GET api/analytics/top-services");
-        return Ok(await service.GetTopPopularServices(ct));
+
+        return Ok(service.GetTopPopularServices());
     }
 
-    /// <summary>4. Повторные записи клиентов за последний месяц.</summary>
+    /// <summary>
+    /// Возвращает отчёт о повторных записях за последний месяц.
+    /// </summary>
     [HttpGet("repeat-appointments")]
-    [ProducesResponseType(typeof(RepeatAppointmentsReportDto), StatusCodes.Status200OK)]
-    public async Task<ActionResult<RepeatAppointmentsReportDto>> GetRepeatAppointments(CancellationToken ct)
+    [ProducesResponseType(
+        typeof(RepeatAppointmentsReportDto),
+        StatusCodes.Status200OK)]
+    public ActionResult<RepeatAppointmentsReportDto>
+        GetRepeatAppointments()
     {
-        logger.LogInformation("GET api/analytics/repeat-appointments");
-        return Ok(await service.GetRepeatAppointmentsReportAsync(ct));
+        logger.LogInformation(
+            "GET api/analytics/repeat-appointments");
+
+        return Ok(service.GetRepeatAppointmentsReport());
     }
 
-    /// <summary>5. Клиенты нескольких мастеров, по дате рождения.</summary>
+    /// <summary>
+    /// Возвращает клиентов, записанных к нескольким мастерам.
+    /// </summary>
     [HttpGet("multi-master-clients")]
-    [ProducesResponseType(typeof(IReadOnlyList<ClientDto>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<ClientDto>>> GetMultiMasterClients(CancellationToken ct)
+    [ProducesResponseType(
+        typeof(IReadOnlyList<ClientDto>),
+        StatusCodes.Status200OK)]
+    public ActionResult<IReadOnlyList<ClientDto>>
+        GetMultiMasterClients()
     {
-        logger.LogInformation("GET api/analytics/multi-master-clients");
-        return Ok(await service.GetClientsWithMultipleMasters(ct));
+        logger.LogInformation(
+            "GET api/analytics/multi-master-clients");
+
+        return Ok(service.GetClientsWithMultipleMasters());
     }
 }

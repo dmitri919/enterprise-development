@@ -5,10 +5,19 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace BeautySalon.Application;
 
-/// <summary>Регистрация служб приложения.</summary>
+/// <summary>
+/// Регистрирует службы приложения.
+/// </summary>
 public static class ApplicationRegistration
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    /// <summary>
+    /// Добавляет службы салона и источник текущего времени
+    /// в контейнер зависимостей.
+    /// </summary>
+    /// <param name="services">Коллекция зависимостей.</param>
+    /// <returns>Коллекция зарегистрированных зависимостей.</returns>
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IClientService, ClientService>();
