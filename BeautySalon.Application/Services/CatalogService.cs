@@ -14,10 +14,10 @@ namespace BeautySalon.Application.Services;
 /// <param name="repository">Репозиторий услуг.</param>
 /// <param name="appointmentRepository">Репозиторий записей.</param>
 /// <param name="logger">Журнал операций.</param>
-public sealed class ServiceCatalog(
+public sealed class CatalogService(
     IRepository<Service> repository,
     IRepository<Appointment> appointmentRepository,
-    ILogger<ServiceCatalog> logger)
+    ILogger<CatalogService> logger)
     : CrudServiceBase<Service, ServiceDto, CreateUpdateServiceDto>(
         repository, logger), ICatalogService
 {

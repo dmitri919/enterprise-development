@@ -1,4 +1,5 @@
-﻿using BeautySalon.Application.Mapping;
+﻿using System.ComponentModel.DataAnnotations;
+using BeautySalon.Application.Mapping;
 using BeautySalon.Contracts.Analytics;
 using BeautySalon.Contracts.Dtos;
 using BeautySalon.Contracts.Interfaces;
@@ -8,7 +9,15 @@ using Microsoft.Extensions.Logging;
 
 namespace BeautySalon.Application.Services;
 
-/// <summary>Аналитические запросы.</summary>
+/// <summary>
+/// Выполняет аналитические запросы по данным салона красоты.
+/// </summary>
+/// <param name="masterRepository">Репозиторий мастеров.</param>
+/// <param name="clientRepository">Репозиторий клиентов.</param>
+/// <param name="serviceRepository">Репозиторий услуг.</param>
+/// <param name="appointmentRepository">Репозиторий записей.</param>
+/// <param name="timeProvider">Источник текущей даты и времени.</param>
+/// <param name="logger">Журнал операций.</param>
 public sealed class AnalyticsService(
     IRepository<Master> masterRepository,
     IRepository<Client> clientRepository,
@@ -20,101 +29,165 @@ public sealed class AnalyticsService(
     private const int MinExperienceYears = 5;
     private const int TopServicesCount = 5;
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Возвращает мастеров со стажем работы не менее пяти лет.
+    /// </summary>
     public IReadOnlyList<MasterDto> GetExperiencedMasters()
     {
-        var masters = await masterRepository.GetAll(cancellationToken);
-        var result = masters
+        var result = masterRepository.GetAll()
             .Where(m => m.ExperienceYears >= MinExperienceYears)
             .OrderByDescending(m => m.ExperienceYears)
             .Select(m => m.ToDto())
             .ToList();
 
-        logger.LogInformation("Аналитика: мастера со стажем >= {Min} лет — {Count}", MinExperienceYears, result.Count);
+        logger.LogInformation(
+            "Найдено {Count} мастеров со стажем от {Min} лет",
+            result.Count, MinExperienceYears);
+
         return result;
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<FreeSlotDto>?> GetFreeSlots(int masterId, DateOnly date, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Возвращает свободные интервалы между записями мастера.
+    /// </summary>
+    /// <param name="masterId">Идентификатор мастера.</param>
+    /// <param name="date">Дата посещения.</param>
+    public IReadOnlyList<FreeSlotDto>? GetFreeSlots(
+        int masterId,
+        DateOnly date)
     {
-        if (await masterRepository.GetById(masterId, cancellationToken) is null)
+        if (masterRepository.GetById(masterId) is null)
         {
-            logger.LogWarning("Аналитика: мастер {MasterId} не найден", masterId);
+            logger.LogWarning(
+                "Мастер {MasterId} не найден", masterId);
+
             return null;
         }
 
-        var servicesById = (await serviceRepository.GetAll(cancellationToken)).ToDictionary(s => s.Id);
-        var appointments = await appointmentRepository.GetAll(cancellationToken);
+        var servicesById = serviceRepository.GetAll()
+            .ToDictionary(s => s.Id);
 
-        var scheduled = appointments
-            .Where(a => a.MasterId == masterId && DateOnly.FromDateTime(a.StartDateTime) == date)
-            .Select(a => new { Start = a.StartDateTime, End = a.StartDateTime + servicesById[a.ServiceId].Duration })
-            .OrderBy(x => x.Start)
+        var scheduled = appointmentRepository.GetAll()
+            .Where(a => a.MasterId == masterId &&
+                DateOnly.FromDateTime(a.StartDateTime) == date)
+            .Select(a =>
+            {
+                if (!servicesById.TryGetValue(
+                        a.ServiceId, out var service))
+                {
+                    throw new ValidationException(
+                        "Не удалось определить длительность записи");
+                }
+
+                return new
+                {
+                    Start = a.StartDateTime,
+                    End = a.StartDateTime + service.Duration
+                };
+            })
+            .OrderBy(a => a.Start)
             .ToList();
 
         var slots = scheduled
-            .Zip(scheduled.Skip(1), (current, next) => new { Start = current.End, End = next.Start })
+            .Zip(scheduled.Skip(1), (current, next) => new
+            {
+                Start = current.End,
+                End = next.Start
+            })
             .Where(gap => gap.End > gap.Start)
-            .Select(gap => new FreeSlotDto(gap.Start, gap.End, (int)(gap.End - gap.Start).TotalMinutes))
+            .Select(gap => new FreeSlotDto(
+                gap.Start,
+                gap.End,
+                (int)(gap.End - gap.Start).TotalMinutes))
             .ToList();
 
-        logger.LogInformation("Аналитика: мастер {MasterId}, {Date} — {Count} окошек", masterId, date, slots.Count);
+        logger.LogInformation(
+            "У мастера {MasterId} на {Date} найдено {Count} окон",
+            masterId, date, slots.Count);
+
         return slots;
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<PopularServiceDto>> GetTopPopularServicesAsync(CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Возвращает пять наиболее популярных услуг салона.
+    /// </summary>
+    public IReadOnlyList<PopularServiceDto> GetTopPopularServices()
     {
-        var appointments = await appointmentRepository.GetAll(cancellationToken);
-        var services = await serviceRepository.GetAll(cancellationToken);
+        var appointments = appointmentRepository.GetAll();
+        var services = serviceRepository.GetAll();
 
         var top = appointments
             .GroupBy(a => a.ServiceId)
-            .Join(services, g => g.Key, s => s.Id,
-                (g, s) => new PopularServiceDto(s.Id, s.Name, g.Count()))
-            .OrderByDescending(x => x.AppointmentCount)
-            .ThenBy(x => x.ServiceId)
+            .Join(
+                services,
+                group => group.Key,
+                service => service.Id,
+                (group, service) => new PopularServiceDto(
+                    service.Id,
+                    service.Name,
+                    group.Count()))
+            .OrderByDescending(s => s.AppointmentCount)
+            .ThenBy(s => s.ServiceId)
             .Take(TopServicesCount)
             .ToList();
 
-        logger.LogInformation("Аналитика: топ-{Count} популярных услуг", TopServicesCount);
+        logger.LogInformation(
+            "Получено {Count} популярных услуг", top.Count);
+
         return top;
     }
 
-    /// <inheritdoc />
-    public async Task<RepeatAppointmentsReportDto> GetRepeatAppointmentsReportAsync(CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Подсчитывает повторные записи клиентов за последний месяц.
+    /// </summary>
+    public RepeatAppointmentsReportDto GetRepeatAppointmentsReport()
     {
         var today = timeProvider.GetLocalNow().Date;
         var from = today.AddMonths(-1);
         var toExclusive = today.AddDays(1);
 
-        var appointments = await appointmentRepository.GetAll(cancellationToken);
-        var clientsById = (await clientRepository.GetAll(cancellationToken)).ToDictionary(c => c.Id);
+        var appointments = appointmentRepository.GetAll();
+
+        var clientsById = clientRepository.GetAll()
+            .ToDictionary(c => c.Id);
 
         var stats = appointments
-            .Where(a => a.StartDateTime >= from && a.StartDateTime < toExclusive)
+            .Where(a => a.StartDateTime >= from &&
+                        a.StartDateTime < toExclusive)
             .GroupBy(a => a.ClientId)
-            .Where(g => g.Count() > 1)
-            .Select(g => new ClientRepeatStatsDto(g.Key, clientsById[g.Key].FullName, g.Count(), g.Count() - 1))
-            .OrderBy(x => x.ClientId)
+            .Where(group => group.Count() > 1)
+            .Select(group => new ClientRepeatStatsDto(
+                group.Key,
+                clientsById[group.Key].FullName,
+                group.Count(),
+                group.Count() - 1))
+            .OrderBy(c => c.ClientId)
             .ToList();
 
-        var report = new RepeatAppointmentsReportDto(stats.Sum(x => x.RepeatAppointmentsCount), stats);
-        logger.LogInformation("Аналитика: за месяц {Total} повторных записей у {Count} клиентов",
-            report.TotalRepeatAppointments, stats.Count);
+        var report = new RepeatAppointmentsReportDto(
+            stats.Sum(c => c.RepeatAppointmentsCount),
+            stats);
+
+        logger.LogInformation(
+            "За последний месяц найдено {Count} повторных записей",
+            report.TotalRepeatAppointments);
+
         return report;
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<ClientDto>> GetClientsWithMultipleMastersAsync(CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Возвращает клиентов нескольких мастеров в порядке возрастания даты рождения.
+    /// </summary>
+    public IReadOnlyList<ClientDto> GetClientsWithMultipleMasters()
     {
-        var appointments = await appointmentRepository.GetAll(cancellationToken);
-        var clients = await clientRepository.GetAll(cancellationToken);
+        var appointments = appointmentRepository.GetAll();
+        var clients = clientRepository.GetAll();
 
         var multiMasterClientIds = appointments
             .GroupBy(a => a.ClientId)
-            .Where(g => g.Select(a => a.MasterId).Distinct().Count() > 1)
-            .Select(g => g.Key)
+            .Where(group =>
+                group.Select(a => a.MasterId).Distinct().Count() > 1)
+            .Select(group => group.Key)
             .ToHashSet();
 
         var result = clients
@@ -123,7 +196,10 @@ public sealed class AnalyticsService(
             .Select(c => c.ToDto())
             .ToList();
 
-        logger.LogInformation("Аналитика: клиенты нескольких мастеров — {Count}", result.Count);
+        logger.LogInformation(
+            "Найдено {Count} клиентов нескольких мастеров",
+            result.Count);
+
         return result;
     }
 }

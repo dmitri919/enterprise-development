@@ -3,17 +3,26 @@
 namespace BeautySalon.Contracts.Interfaces;
 
 /// <summary>
-/// Служба управления мастерами
+/// Служба управления мастерами салона.
 /// </summary>
-public interface IMasterService : ICrudService<MasterDto, CreateUpdateMasterDto>
+public interface IMasterService
+    : ICrudService<MasterDto, CreateUpdateMasterDto>
 {
     /// <summary>
-    /// Записи к мастеру.
+    /// Возвращает записи клиентов к указанному мастеру.
     /// </summary>
-    public Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(int masterId, CancellationToken cancellationToken = default);
+    /// <param name="masterId">Идентификатор мастера.</param>
+    /// <returns>
+    /// Список записей или null, если мастер не найден.
+    /// </returns>
+    public IReadOnlyList<AppointmentDto>? GetAppointments(int masterId);
 
     /// <summary>
-    /// Клиенты мастера (distinct).
+    /// Возвращает клиентов указанного мастера.
     /// </summary>
-    public IReadOnlyList<ClientDto>? GetClientsAsync(int masterId);
+    /// <param name="masterId">Идентификатор мастера.</param>
+    /// <returns>
+    /// Список клиентов или null, если мастер не найден.
+    /// </returns>
+    public IReadOnlyList<ClientDto>? GetClients(int masterId);
 }

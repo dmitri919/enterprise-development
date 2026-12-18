@@ -3,7 +3,9 @@ using BeautySalon.Contracts.Dtos;
 
 namespace BeautySalon.Contracts.Interfaces;
 
-/// <summary>Аналитические запросы.</summary>
+/// <summary>
+/// Предоставляет аналитические данные о работе салона.
+/// </summary>
 public interface IAnalyticsService
 {
     /// <summary>
@@ -12,19 +14,27 @@ public interface IAnalyticsService
     public IReadOnlyList<MasterDto> GetExperiencedMasters();
 
     /// <summary>
-    /// 2. Окошки мастера за указанную дату. null — мастер не найден.
+    /// 2. Окошки мастера за указанную дату.
     /// </summary>
-    public IReadOnlyList<FreeSlotDto>? GetFreeSlots(int masterId, DateOnly date);
+    /// <param name="masterId">Идентификатор мастера.</param>
+    /// <param name="date">Дата посещения.</param>
+    /// <returns>
+    /// Список свободных интервалов или null,
+    /// если мастер не найден.
+    /// </returns>
+    public IReadOnlyList<FreeSlotDto>? GetFreeSlots(
+        int masterId,
+        DateOnly date);
 
     /// <summary>
-    /// 3. Топ-5 популярных услуг (при равенстве — по Id).
+    /// 3. Пять наиболее популярных услуг салона.
     /// </summary>
     public IReadOnlyList<PopularServiceDto> GetTopPopularServices();
 
     /// <summary>
     /// 4. Повторные записи клиентов за последний месяц.
     /// </summary>
-    public Task<RepeatAppointmentsReportDto> GetRepeatAppointmentsReportAsync();
+    public RepeatAppointmentsReportDto GetRepeatAppointmentsReport();
 
     /// <summary>
     /// 5. Клиенты, записанные к нескольким мастерам, по дате рождения.
