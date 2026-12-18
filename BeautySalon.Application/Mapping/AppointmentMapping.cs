@@ -3,20 +3,36 @@ using BeautySalon.Domain.Models;
 
 namespace BeautySalon.Application.Mapping;
 
-/// <summary>Маппинг Appointment <-> DTO.</summary>
+/// <summary>
+/// Преобразует данные записи между доменной моделью и DTO.
+/// </summary>
 public static class AppointmentMapping
 {
+    /// <summary>
+    /// Создаёт DTO на основе записи клиента.
+    /// </summary>
+    /// <param name="appointment">Запись клиента на услугу.</param>
     public static AppointmentDto ToDto(this Appointment appointment) =>
-        new(appointment.Id, appointment.ClientId, appointment.MasterId,
-            appointment.ServiceId, appointment.StartDateTime, appointment.IsRegularClient);
+        new(
+            appointment.Id,
+            appointment.ClientId,
+            appointment.MasterId,
+            appointment.ServiceId,
+            appointment.StartDateTime,
+            appointment.IsRegularClient);
 
-    public static Appointment ToEntity(this CreateUpdateAppointmentDto dto) => new()
-    {
-        Id = 0,
-        ClientId = dto.ClientId,
-        MasterId = dto.MasterId,
-        ServiceId = dto.ServiceId,
-        StartDateTime = dto.StartDateTime,
-        IsRegularClient = dto.IsRegularClient
-    };
+    /// <summary>
+    /// Создаёт запись клиента на основе данных запроса.
+    /// </summary>
+    /// <param name="dto">Данные записи.</param>
+    public static Appointment ToEntity(this CreateUpdateAppointmentDto dto) =>
+        new()
+        {
+            Id = 0,
+            ClientId = dto.ClientId,
+            MasterId = dto.MasterId,
+            ServiceId = dto.ServiceId,
+            StartDateTime = dto.StartDateTime,
+            IsRegularClient = dto.IsRegularClient
+        };
 }
