@@ -16,7 +16,7 @@ public class AppointmentsController(IAppointmentService service, ILogger<Appoint
     public async Task<ActionResult<IReadOnlyList<AppointmentDto>>> GetAll(CancellationToken ct)
     {
         logger.LogInformation("GET api/appointments");
-        return Ok(await service.GetAllAsync(ct));
+        return Ok(await service.GetAll(ct));
     }
 
     /// <summary>Запись по Id.</summary>
@@ -26,7 +26,7 @@ public class AppointmentsController(IAppointmentService service, ILogger<Appoint
     public async Task<ActionResult<AppointmentDto>> GetById(int id, CancellationToken ct)
     {
         logger.LogInformation("GET api/appointments/{Id}", id);
-        var dto = await service.GetByIdAsync(id, ct);
+        var dto = await service.GetById(id, ct);
         return dto is null ? NotFound() : Ok(dto);
     }
 
@@ -37,7 +37,7 @@ public class AppointmentsController(IAppointmentService service, ILogger<Appoint
     public async Task<ActionResult<AppointmentDto>> Create(CreateUpdateAppointmentDto dto, CancellationToken ct)
     {
         logger.LogInformation("POST api/appointments: мастер {MasterId}, {Start}", dto.MasterId, dto.StartDateTime);
-        var created = await service.CreateAsync(dto, ct);
+        var created = await service.Create(dto, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -49,7 +49,7 @@ public class AppointmentsController(IAppointmentService service, ILogger<Appoint
     public async Task<IActionResult> Update(int id, CreateUpdateAppointmentDto dto, CancellationToken ct)
     {
         logger.LogInformation("PUT api/appointments/{Id}", id);
-        return await service.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+        return await service.Update(id, dto, ct) ? NoContent() : NotFound();
     }
 
     /// <summary>Удалить запись.</summary>
@@ -59,6 +59,6 @@ public class AppointmentsController(IAppointmentService service, ILogger<Appoint
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("DELETE api/appointments/{Id}", id);
-        return await service.DeleteAsync(id, ct) ? NoContent() : NotFound();
+        return await service.Delete(id, ct) ? NoContent() : NotFound();
     }
 }

@@ -4,84 +4,164 @@ using Microsoft.Extensions.Logging;
 namespace BeautySalon.Application.Services;
 
 /// <summary>
-/// Базовая CRUD-служба: общая логика и логирование.
-/// Наследники задают маппинг и, при необходимости, валидацию.
+/// Реализует общие операции создания, чтения,
+/// обновления и удаления сущностей.
 /// </summary>
+/// <typeparam name="TEntity">Тип сущности.</typeparam>
+/// <typeparam name="TDto">Тип данных для чтения.</typeparam>
+/// <typeparam name="TCreateUpdateDto">
+/// Тип данных для создания и обновления.
+/// </typeparam>
+/// <param name="repository">Репозиторий сущностей.</param>
+/// <param name="logger">Журнал операций.</param>
 public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     IRepository<TEntity> repository,
     ILogger logger)
     where TEntity : class, IEntity
 {
+    /// <summary>
+    /// Репозиторий сущностей.
+    /// </summary>
     protected IRepository<TEntity> Repository { get; } = repository;
+
+    /// <summary>
+    /// Журнал операций службы.
+    /// </summary>
     protected ILogger Logger { get; } = logger;
 
     private static string EntityName => typeof(TEntity).Name;
 
+    /// <summary>
+    /// Преобразует сущность в DTO.
+    /// </summary>
     protected abstract TDto ToDto(TEntity entity);
+
+    /// <summary>
+    /// Создаёт сущность из данных запроса.
+    /// </summary>
     protected abstract TEntity ToEntity(TCreateUpdateDto dto);
 
-    /// <summary>Хук валидации перед созданием/обновлением. updatingId = null при создании.</summary>
-    protected virtual Task ValidateAsync(TCreateUpdateDto dto, int? updatingId, CancellationToken cancellationToken) =>
-        Task.CompletedTask;
-
-    public async Task<IReadOnlyList<TDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Проверяет данные перед созданием или обновлением.
+    /// </summary>
+    /// <param name="dto">Проверяемые данные.</param>
+    /// <param name="updatingId">
+    /// Идентификатор обновляемой сущности или null при создании.
+    /// </param>
+    protected virtual void Validate(
+        TCreateUpdateDto dto,
+        int? updatingId)
     {
-        var entities = await Repository.GetAllAsync(cancellationToken);
-        Logger.LogInformation("Получен список {Entity}: {Count} шт.", EntityName, entities.Count);
+    }
+
+    /// <summary>
+    /// Проверяет возможность удаления сущности.
+    /// </summary>
+    protected virtual void ValidateDelete(int id)
+    {
+    }
+
+    /// <summary>
+    /// Возвращает все сущности.
+    /// </summary>
+    public IReadOnlyList<TDto> GetAll()
+    {
+        var entities = Repository.GetAll();
+
+        Logger.LogInformation(
+            "Получено {Count} сущностей {Entity}",
+            entities.Count, EntityName);
+
         return entities.Select(ToDto).ToList();
     }
 
-    public async Task<TDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Возвращает сущность по идентификатору.
+    /// </summary>
+    public TDto? GetById(int id)
     {
-        var entity = await Repository.GetByIdAsync(id, cancellationToken);
+        var entity = Repository.GetById(id);
+
         if (entity is null)
         {
-            Logger.LogWarning("{Entity} с Id {Id} не найден", EntityName, id);
+            Logger.LogWarning(
+                "{Entity} с идентификатором {Id} не найдена",
+                EntityName, id);
+
             return default;
         }
+
         return ToDto(entity);
     }
 
-    public async Task<TDto> CreateAsync(TCreateUpdateDto dto, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Проверяет данные и создаёт сущность.
+    /// </summary>
+    public TDto Create(TCreateUpdateDto dto)
     {
-        await ValidateAsync(dto, null, cancellationToken);
-        var entity = await Repository.AddAsync(ToEntity(dto), cancellationToken);
-        Logger.LogInformation("Создан {Entity} с Id {Id}", EntityName, entity.Id);
+        Validate(dto, null);
+
+        var entity = Repository.Add(ToEntity(dto));
+
+        Logger.LogInformation(
+            "Создана сущность {Entity} с идентификатором {Id}",
+            EntityName, entity.Id);
+
         return ToDto(entity);
     }
 
-    public async Task<bool> UpdateAsync(int id, TCreateUpdateDto dto, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Обновляет существующую сущность.
+    /// </summary>
+    public bool Update(int id, TCreateUpdateDto dto)
     {
-        if (await Repository.GetByIdAsync(id, cancellationToken) is null)
+        if (Repository.GetById(id) is null)
         {
-            Logger.LogWarning("Обновление: {Entity} с Id {Id} не найден", EntityName, id);
+            Logger.LogWarning(
+                "{Entity} с идентификатором {Id} не найдена",
+                EntityName, id);
+
             return false;
         }
 
-        await ValidateAsync(dto, id, cancellationToken);
+        Validate(dto, id);
 
         var updated = ToEntity(dto);
         updated.Id = id;
-        await Repository.UpdateAsync(updated, cancellationToken);
 
-        Logger.LogInformation("Обновлён {Entity} с Id {Id}", EntityName, id);
+        if (!Repository.Update(updated))
+            return false;
+
+        Logger.LogInformation(
+            "Обновлена сущность {Entity} с идентификатором {Id}",
+            EntityName, id);
+
         return true;
     }
 
-    /// <summary>Хук проверки целостности перед удалением.</summary>
-    protected virtual Task ValidateDeleteAsync(int id, CancellationToken cancellationToken) => Task.CompletedTask;
-
-    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Удаляет сущность после проверки связанных данных.
+    /// </summary>
+    public bool Delete(int id)
     {
-        if (await Repository.GetByIdAsync(id, cancellationToken) is null)
+        if (Repository.GetById(id) is null)
         {
-            Logger.LogWarning("Удаление: {Entity} с Id {Id} не найден", EntityName, id);
+            Logger.LogWarning(
+                "{Entity} с идентификатором {Id} не найдена",
+                EntityName, id);
+
             return false;
         }
 
-        await ValidateDeleteAsync(id, cancellationToken);
-        await Repository.DeleteAsync(id, cancellationToken);
-        Logger.LogInformation("Удалён {Entity} с Id {Id}", EntityName, id);
+        ValidateDelete(id);
+
+        if (!Repository.Delete(id))
+            return false;
+
+        Logger.LogInformation(
+            "Удалена сущность {Entity} с идентификатором {Id}",
+            EntityName, id);
+
         return true;
     }
 }

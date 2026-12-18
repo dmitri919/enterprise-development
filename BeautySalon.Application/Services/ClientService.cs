@@ -29,13 +29,13 @@ public sealed class ClientService(
 
     public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(int clientId, CancellationToken cancellationToken = default)
     {
-        if (await Repository.GetByIdAsync(clientId, cancellationToken) is null)
+        if (await Repository.GetById(clientId, cancellationToken) is null)
         {
             Logger.LogWarning("Записи клиента: клиент {ClientId} не найден", clientId);
             return null;
         }
 
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
         var result = appointments
             .Where(a => a.ClientId == clientId)
             .OrderBy(a => a.StartDateTime)
@@ -48,20 +48,20 @@ public sealed class ClientService(
 
     public async Task<IReadOnlyList<MasterDto>?> GetMastersAsync(int clientId, CancellationToken cancellationToken = default)
     {
-        if (await Repository.GetByIdAsync(clientId, cancellationToken) is null)
+        if (await Repository.GetById(clientId, cancellationToken) is null)
         {
             Logger.LogWarning("Мастера клиента: клиент {ClientId} не найден", clientId);
             return null;
         }
 
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
         var masterIds = appointments
             .Where(a => a.ClientId == clientId)
             .Select(a => a.MasterId)
             .Distinct()
             .ToHashSet();
 
-        var masters = await masterRepository.GetAllAsync(cancellationToken);
+        var masters = await masterRepository.GetAll(cancellationToken);
         var result = masters
             .Where(m => masterIds.Contains(m.Id))
             .Select(m => m.ToDto())
@@ -73,7 +73,7 @@ public sealed class ClientService(
 
     protected override async Task ValidateDeleteAsync(int id, CancellationToken cancellationToken)
     {
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
         if (appointments.Any(a => a.ClientId == id))
             throw new ValidationException($"Нельзя удалить клиента {id}: есть связанные записи");
     }

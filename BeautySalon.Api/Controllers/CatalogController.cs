@@ -16,7 +16,7 @@ public class CatalogController(ICatalogService service, ILogger<CatalogControlle
     public async Task<ActionResult<IReadOnlyList<ServiceDto>>> GetAll(CancellationToken ct)
     {
         logger.LogInformation("GET api/services");
-        return Ok(await service.GetAllAsync(ct));
+        return Ok(await service.GetAll(ct));
     }
 
     /// <summary>Услуга по Id.</summary>
@@ -26,7 +26,7 @@ public class CatalogController(ICatalogService service, ILogger<CatalogControlle
     public async Task<ActionResult<ServiceDto>> GetById(int id, CancellationToken ct)
     {
         logger.LogInformation("GET api/services/{Id}", id);
-        var dto = await service.GetByIdAsync(id, ct);
+        var dto = await service.GetById(id, ct);
         return dto is null ? NotFound() : Ok(dto);
     }
 
@@ -37,7 +37,7 @@ public class CatalogController(ICatalogService service, ILogger<CatalogControlle
     public async Task<ActionResult<ServiceDto>> Create(CreateUpdateServiceDto dto, CancellationToken ct)
     {
         logger.LogInformation("POST api/services");
-        var created = await service.CreateAsync(dto, ct);
+        var created = await service.Create(dto, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -49,7 +49,7 @@ public class CatalogController(ICatalogService service, ILogger<CatalogControlle
     public async Task<IActionResult> Update(int id, CreateUpdateServiceDto dto, CancellationToken ct)
     {
         logger.LogInformation("PUT api/services/{Id}", id);
-        return await service.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+        return await service.Update(id, dto, ct) ? NoContent() : NotFound();
     }
 
     /// <summary>Удалить услугу.</summary>
@@ -59,7 +59,7 @@ public class CatalogController(ICatalogService service, ILogger<CatalogControlle
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("DELETE api/services/{Id}", id);
-        return await service.DeleteAsync(id, ct) ? NoContent() : NotFound();
+        return await service.Delete(id, ct) ? NoContent() : NotFound();
     }
 
     /// <summary>Записи на услугу.</summary>

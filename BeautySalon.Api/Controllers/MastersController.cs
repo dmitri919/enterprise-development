@@ -16,7 +16,7 @@ public class MastersController(IMasterService service, ILogger<MastersController
     public async Task<ActionResult<IReadOnlyList<MasterDto>>> GetAll(CancellationToken ct)
     {
         logger.LogInformation("GET api/masters");
-        return Ok(await service.GetAllAsync(ct));
+        return Ok(await service.GetAll(ct));
     }
 
     /// <summary>Мастер по Id.</summary>
@@ -26,7 +26,7 @@ public class MastersController(IMasterService service, ILogger<MastersController
     public async Task<ActionResult<MasterDto>> GetById(int id, CancellationToken ct)
     {
         logger.LogInformation("GET api/masters/{Id}", id);
-        var dto = await service.GetByIdAsync(id, ct);
+        var dto = await service.GetById(id, ct);
         return dto is null ? NotFound() : Ok(dto);
     }
 
@@ -37,7 +37,7 @@ public class MastersController(IMasterService service, ILogger<MastersController
     public async Task<ActionResult<MasterDto>> Create(CreateUpdateMasterDto dto, CancellationToken ct)
     {
         logger.LogInformation("POST api/masters");
-        var created = await service.CreateAsync(dto, ct);
+        var created = await service.Create(dto, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -49,7 +49,7 @@ public class MastersController(IMasterService service, ILogger<MastersController
     public async Task<IActionResult> Update(int id, CreateUpdateMasterDto dto, CancellationToken ct)
     {
         logger.LogInformation("PUT api/masters/{Id}", id);
-        return await service.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+        return await service.Update(id, dto, ct) ? NoContent() : NotFound();
     }
 
     /// <summary>Удалить мастера.</summary>
@@ -59,7 +59,7 @@ public class MastersController(IMasterService service, ILogger<MastersController
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("DELETE api/masters/{Id}", id);
-        return await service.DeleteAsync(id, ct) ? NoContent() : NotFound();
+        return await service.Delete(id, ct) ? NoContent() : NotFound();
     }
 
     /// <summary>Записи к мастеру.</summary>

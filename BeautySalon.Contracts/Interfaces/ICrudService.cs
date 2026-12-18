@@ -1,22 +1,36 @@
 ﻿namespace BeautySalon.Contracts.Interfaces;
 
-/// <summary>Базовый контракт CRUD-службы.</summary>
-/// <typeparam name="TDto">DTO для чтения.</typeparam>
-/// <typeparam name="TCreateUpdateDto">DTO для создания/обновления.</typeparam>
+/// <summary>
+/// Определяет основные операции управления сущностями.
+/// </summary>
+/// <typeparam name="TDto">Данные для чтения.</typeparam>
+/// <typeparam name="TCreateUpdateDto">
+/// Данные для создания и обновления.
+/// </typeparam>
 public interface ICrudService<TDto, TCreateUpdateDto>
 {
-    /// <summary>Получить все сущности.</summary>
-    public Task<IReadOnlyList<TDto>> GetAllAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Возвращает все элементы.
+    /// </summary>
+    public IReadOnlyList<TDto> GetAll();
 
-    /// <summary>Получить по идентификатору или null, если не найдено.</summary>
-    public Task<TDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Возвращает элемент по идентификатору.
+    /// </summary>
+    public TDto? GetById(int id);
 
-    /// <summary>Создать сущность; Id назначает сервер.</summary>
-    public Task<TDto> CreateAsync(TCreateUpdateDto dto, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Создаёт новый элемент.
+    /// </summary>
+    public TDto Create(TCreateUpdateDto dto);
 
-    /// <summary>Обновить сущность; false, если не найдена.</summary>
-    public Task<bool> UpdateAsync(int id, TCreateUpdateDto dto, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Обновляет существующий элемент.
+    /// </summary>
+    public bool Update(int id, TCreateUpdateDto dto);
 
-    /// <summary>Удалить сущность; false, если не найдена.</summary>
-    public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Удаляет элемент по идентификатору.
+    /// </summary>
+    public bool Delete(int id);
 }

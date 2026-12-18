@@ -20,13 +20,13 @@ public sealed class CatalogService(
 
     public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(int serviceId, CancellationToken cancellationToken = default)
     {
-        if (await Repository.GetByIdAsync(serviceId, cancellationToken) is null)
+        if (await Repository.GetById(serviceId, cancellationToken) is null)
         {
             Logger.LogWarning("Записи на услугу: услуга {ServiceId} не найдена", serviceId);
             return null;
         }
 
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
         var result = appointments
             .Where(a => a.ServiceId == serviceId)
             .OrderBy(a => a.StartDateTime)
@@ -39,7 +39,7 @@ public sealed class CatalogService(
 
     protected override async Task ValidateDeleteAsync(int id, CancellationToken cancellationToken)
     {
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
         if (appointments.Any(a => a.ServiceId == id))
             throw new ValidationException($"Нельзя удалить услугу {id}: есть связанные записи");
     }

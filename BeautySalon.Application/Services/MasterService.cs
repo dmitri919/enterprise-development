@@ -28,7 +28,7 @@ public sealed class MasterService(
         if (dto.Specializations.Any(string.IsNullOrWhiteSpace))
             throw new ValidationException("Специализации не могут быть пустыми строками");
 
-        var masters = await Repository.GetAllAsync(cancellationToken);
+        var masters = await Repository.GetAll(cancellationToken);
         if (masters.Any(m => m.Id != updatingId &&
                              string.Equals(m.PassportNumber, dto.PassportNumber, StringComparison.OrdinalIgnoreCase)))
             throw new ValidationException("Мастер с таким номером паспорта уже существует");
@@ -36,13 +36,13 @@ public sealed class MasterService(
 
     public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(int masterId, CancellationToken cancellationToken = default)
     {
-        if (await Repository.GetByIdAsync(masterId, cancellationToken) is null)
+        if (await Repository.GetById(masterId, cancellationToken) is null)
         {
             Logger.LogWarning("Записи мастера: мастер {MasterId} не найден", masterId);
             return null;
         }
 
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
         var result = appointments
             .Where(a => a.MasterId == masterId)
             .OrderBy(a => a.StartDateTime)
@@ -55,20 +55,20 @@ public sealed class MasterService(
 
     public async Task<IReadOnlyList<ClientDto>?> GetClientsAsync(int masterId, CancellationToken cancellationToken = default)
     {
-        if (await Repository.GetByIdAsync(masterId, cancellationToken) is null)
+        if (await Repository.GetById(masterId, cancellationToken) is null)
         {
             Logger.LogWarning("Клиенты мастера: мастер {MasterId} не найден", masterId);
             return null;
         }
 
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
         var clientIds = appointments
             .Where(a => a.MasterId == masterId)
             .Select(a => a.ClientId)
             .Distinct()
             .ToHashSet();
 
-        var clients = await clientRepository.GetAllAsync(cancellationToken);
+        var clients = await clientRepository.GetAll(cancellationToken);
         var result = clients
             .Where(c => clientIds.Contains(c.Id))
             .Select(c => c.ToDto())
@@ -80,7 +80,7 @@ public sealed class MasterService(
 
     protected override async Task ValidateDeleteAsync(int id, CancellationToken cancellationToken)
     {
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
         if (appointments.Any(a => a.MasterId == id))
             throw new ValidationException($"Нельзя удалить мастера {id}: есть связанные записи");
     }

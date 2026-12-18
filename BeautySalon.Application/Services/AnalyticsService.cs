@@ -23,7 +23,7 @@ public sealed class AnalyticsService(
     /// <inheritdoc />
     public async Task<IReadOnlyList<MasterDto>> GetExperiencedMastersAsync(CancellationToken cancellationToken = default)
     {
-        var masters = await masterRepository.GetAllAsync(cancellationToken);
+        var masters = await masterRepository.GetAll(cancellationToken);
         var result = masters
             .Where(m => m.ExperienceYears >= MinExperienceYears)
             .OrderByDescending(m => m.ExperienceYears)
@@ -37,14 +37,14 @@ public sealed class AnalyticsService(
     /// <inheritdoc />
     public async Task<IReadOnlyList<FreeSlotDto>?> GetFreeSlotsAsync(int masterId, DateOnly date, CancellationToken cancellationToken = default)
     {
-        if (await masterRepository.GetByIdAsync(masterId, cancellationToken) is null)
+        if (await masterRepository.GetById(masterId, cancellationToken) is null)
         {
             logger.LogWarning("Аналитика: мастер {MasterId} не найден", masterId);
             return null;
         }
 
-        var servicesById = (await serviceRepository.GetAllAsync(cancellationToken)).ToDictionary(s => s.Id);
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
+        var servicesById = (await serviceRepository.GetAll(cancellationToken)).ToDictionary(s => s.Id);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
 
         var scheduled = appointments
             .Where(a => a.MasterId == masterId && DateOnly.FromDateTime(a.StartDateTime) == date)
@@ -65,8 +65,8 @@ public sealed class AnalyticsService(
     /// <inheritdoc />
     public async Task<IReadOnlyList<PopularServiceDto>> GetTopPopularServicesAsync(CancellationToken cancellationToken = default)
     {
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
-        var services = await serviceRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
+        var services = await serviceRepository.GetAll(cancellationToken);
 
         var top = appointments
             .GroupBy(a => a.ServiceId)
@@ -88,8 +88,8 @@ public sealed class AnalyticsService(
         var from = today.AddMonths(-1);
         var toExclusive = today.AddDays(1);
 
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
-        var clientsById = (await clientRepository.GetAllAsync(cancellationToken)).ToDictionary(c => c.Id);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
+        var clientsById = (await clientRepository.GetAll(cancellationToken)).ToDictionary(c => c.Id);
 
         var stats = appointments
             .Where(a => a.StartDateTime >= from && a.StartDateTime < toExclusive)
@@ -108,8 +108,8 @@ public sealed class AnalyticsService(
     /// <inheritdoc />
     public async Task<IReadOnlyList<ClientDto>> GetClientsWithMultipleMastersAsync(CancellationToken cancellationToken = default)
     {
-        var appointments = await appointmentRepository.GetAllAsync(cancellationToken);
-        var clients = await clientRepository.GetAllAsync(cancellationToken);
+        var appointments = await appointmentRepository.GetAll(cancellationToken);
+        var clients = await clientRepository.GetAll(cancellationToken);
 
         var multiMasterClientIds = appointments
             .GroupBy(a => a.ClientId)

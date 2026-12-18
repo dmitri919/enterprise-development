@@ -4,15 +4,20 @@ using BeautySalon.Domain.Interfaces;
 namespace BeautySalon.Infrastructure.InMemory.Repositories;
 
 /// <summary>
-/// Потокобезопасный in-memory репозиторий.
-/// Id существующих сущностей сохраняются при засидке; новым назначается max(Id) + 1.
+/// Хранит сущности в оперативной памяти.
 /// </summary>
-public sealed class InMemoryRepository<T> : IRepository<T> where T : class, IEntity
+/// <typeparam name="T">Тип хранимой сущности.</typeparam>
+public sealed class InMemoryRepository<T> : IRepository<T>
+    where T : class, IEntity
 {
     private readonly ConcurrentDictionary<int, T> _items = new();
+
     private int _lastId;
 
-    /// <param name="seed">Начальные данные (Id сохраняются).</param>
+    /// <summary>
+    /// Создаёт репозиторий и загружает начальные данные.
+    /// </summary>
+    /// <param name="seed">Начальный набор сущностей.</param>
     public InMemoryRepository(IEnumerable<T>? seed = null)
     {
         if (seed is null)
@@ -21,36 +26,57 @@ public sealed class InMemoryRepository<T> : IRepository<T> where T : class, IEnt
         foreach (var entity in seed)
         {
             if (!_items.TryAdd(entity.Id, entity))
+            {
                 throw new InvalidOperationException(
-                    $"Дубликат Id {entity.Id} в датасиде {typeof(T).Name}");
+                    $"Повторяющийся идентификатор {entity.Id} " +
+                    $"в начальных данных {typeof(T).Name}");
+            }
 
             _lastId = Math.Max(_lastId, entity.Id);
         }
     }
 
-    public Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<T>>(_items.Values.OrderBy(e => e.Id).ToList());
+    /// <summary>
+    /// Возвращает сущности в порядке возрастания идентификаторов.
+    /// </summary>
+    public IReadOnlyList<T> GetAll() =>
+        _items.Values.OrderBy(e => e.Id).ToList();
 
-    public Task<T?> GetByIdAsync(int id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_items.GetValueOrDefault(id));
+    /// <summary>
+    /// Возвращает сущность по идентификатору.
+    /// </summary>
+    public T? GetById(int id) =>
+        _items.GetValueOrDefault(id);
 
-    public Task<T> AddAsync(T entity, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Добавляет сущность с новым идентификатором.
+    /// </summary>
+    public T Add(T entity)
     {
         var id = Interlocked.Increment(ref _lastId);
+
         entity.Id = id;
         _items[id] = entity;
-        return Task.FromResult(entity);
+
+        return entity;
     }
 
-    public Task<bool> UpdateAsync(T entity, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Обновляет существующую сущность.
+    /// </summary>
+    public bool Update(T entity)
     {
         if (!_items.ContainsKey(entity.Id))
-            return Task.FromResult(false);
+            return false;
 
         _items[entity.Id] = entity;
-        return Task.FromResult(true);
+
+        return true;
     }
 
-    public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_items.TryRemove(id, out _));
+    /// <summary>
+    /// Удаляет сущность по идентификатору.
+    /// </summary>
+    public bool Delete(int id) =>
+        _items.TryRemove(id, out _);
 }

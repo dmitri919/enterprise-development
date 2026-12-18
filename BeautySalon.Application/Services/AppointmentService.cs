@@ -22,19 +22,19 @@ public sealed class AppointmentService(
 
     protected override async Task ValidateAsync(CreateUpdateAppointmentDto dto, int? updatingId, CancellationToken cancellationToken)
     {
-        if (await clientRepository.GetByIdAsync(dto.ClientId, cancellationToken) is null)
+        if (await clientRepository.GetById(dto.ClientId, cancellationToken) is null)
             throw new ValidationException($"Клиент {dto.ClientId} не найден");
-        if (await masterRepository.GetByIdAsync(dto.MasterId, cancellationToken) is null)
+        if (await masterRepository.GetById(dto.MasterId, cancellationToken) is null)
             throw new ValidationException($"Мастер {dto.MasterId} не найден");
 
-        var service = await serviceRepository.GetByIdAsync(dto.ServiceId, cancellationToken)
+        var service = await serviceRepository.GetById(dto.ServiceId, cancellationToken)
             ?? throw new ValidationException($"Услуга {dto.ServiceId} не найдена");
 
         var newStart = dto.StartDateTime;
         var newEnd = newStart + service.Duration;
 
-        var servicesById = (await serviceRepository.GetAllAsync(cancellationToken)).ToDictionary(s => s.Id);
-        var masterAppointments = (await Repository.GetAllAsync(cancellationToken))
+        var servicesById = (await serviceRepository.GetAll(cancellationToken)).ToDictionary(s => s.Id);
+        var masterAppointments = (await Repository.GetAll(cancellationToken))
             .Where(a => a.MasterId == dto.MasterId && a.Id != updatingId);
 
         // Пересечение интервалов: newStart < existingEnd && existingStart < newEnd

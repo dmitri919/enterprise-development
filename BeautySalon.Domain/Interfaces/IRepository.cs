@@ -1,22 +1,46 @@
 ﻿namespace BeautySalon.Domain.Interfaces;
 
 /// <summary>
-/// Репозиторий сущностей.
+/// Предоставляет операции с хранящимися сущностями.
 /// </summary>
+/// <typeparam name="T">Тип сущности.</typeparam>
 public interface IRepository<T> where T : IEntity
 {
-    /// <summary>Все сущности.</summary>
-    public Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Все сущности.
+    /// </summary>
+    public IReadOnlyList<T> GetAll();
 
-    /// <summary>Сущность по Id или null.</summary>
-    public Task<T?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Сущность по Id.
+    /// </summary>
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <returns>
+    /// Найденная сущность или null.
+    /// </returns>
+    public T? GetById(int id);
 
-    /// <summary>Добавить; Id назначает репозиторий.</summary>
-    public Task<T> AddAsync(T entity, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Добавляет сущность.
+    /// </summary>
+    /// <param name="entity">Добавляемая сущность.</param>
+    public T Add(T entity);
 
-    /// <summary>Обновить; false, если не найдена.</summary>
-    public Task<bool> UpdateAsync(T entity, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Обновляет сущность.
+    /// </summary>
+    /// <param name="entity">Обновлённая сущность.</param>
+    /// <returns>
+    /// true, если сущность найдена и обновлена.
+    /// </returns>
+    public bool Update(T entity);
 
-    /// <summary>Удалить; false, если не найдена.</summary>
-    public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Удаляет сущность по id.
+    /// </summary>
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <returns>
+    /// true, если сущность удалена.
+    /// </returns>
+    public bool Delete(int id);
 }
