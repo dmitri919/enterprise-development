@@ -5,7 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BeautySalon.Infrastructure.InMemory;
 
-/// <summary>Регистрация in-memory хранилища с засидкой из DataSeed.</summary>
+/// <summary>
+/// Регистрация in-memory хранилища с засидкой из DataSeed.
+/// </summary>
 public static class DependencyInjection
 {
     public static IServiceCollection AddInMemoryInfrastructure(this IServiceCollection services)

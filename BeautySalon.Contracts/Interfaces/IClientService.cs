@@ -3,13 +3,27 @@
 namespace BeautySalon.Contracts.Interfaces;
 
 /// <summary>
-/// Служба управления клиентами.
+/// Служба управления клиентами салона.
 /// </summary>
-public interface IClientService : ICrudService<ClientDto, CreateUpdateClientDto>
+public interface IClientService
+    : ICrudService<ClientDto, CreateUpdateClientDto>
 {
-    /// <summary>Записи клиента. null — клиент не найден (404), пустой список — записей нет (200).</summary>
+    /// <summary>
+    /// Возвращает записи указанного клиента.
+    /// </summary>
+    /// <param name="clientId">Идентификатор клиента.</param>
+    /// <returns>
+    /// Список записей или null, если клиент не найден.
+    /// </returns>
     public IReadOnlyList<AppointmentDto>? GetAppointments(int clientId);
 
-    /// <summary>Мастера, к которым записан клиент (distinct). null — клиент не найден.</summary>
+    /// <summary>
+    /// Возвращает мастеров, к которым записан клиент.
+    /// </summary>
+    /// <param name="clientId">Идентификатор клиента.</param>
+    /// <returns>
+    /// Список мастеров без повторений или null,
+    /// если клиент не найден.
+    /// </returns>
     public IReadOnlyList<MasterDto>? GetMasters(int clientId);
 }
