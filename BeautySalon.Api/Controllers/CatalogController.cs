@@ -8,7 +8,7 @@ namespace BeautySalon.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
-public class ServicesController(IServiceService service, ILogger<ServicesController> logger) : ControllerBase
+public class CatalogController(ICatalogService service, ILogger<CatalogController> logger) : ControllerBase
 {
     /// <summary>Все услуги.</summary>
     [HttpGet]

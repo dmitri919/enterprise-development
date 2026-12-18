@@ -13,7 +13,7 @@ public static class ApplicationRegistration
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<IMasterService, MasterService>();
-        services.AddScoped<IServiceService, ServiceService>();
+        services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IAnalyticsService, AnalyticsService>();
 

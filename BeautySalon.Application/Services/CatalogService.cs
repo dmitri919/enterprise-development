@@ -9,11 +9,11 @@ using System.ComponentModel.DataAnnotations;
 namespace BeautySalon.Application.Services;
 
 /// <summary>Служба управления справочником услуг.</summary>
-public sealed class ServiceService(
+public sealed class CatalogService(
     IRepository<Service> repository,
     IRepository<Appointment> appointmentRepository,
-    ILogger<ServiceService> logger)
-    : CrudServiceBase<Service, ServiceDto, CreateUpdateServiceDto>(repository, logger), IServiceService
+    ILogger<CatalogService> logger)
+    : CrudServiceBase<Service, ServiceDto, CreateUpdateServiceDto>(repository, logger), ICatalogService
 {
     protected override ServiceDto ToDto(Service entity) => entity.ToDto();
     protected override Service ToEntity(CreateUpdateServiceDto dto) => dto.ToEntity();
