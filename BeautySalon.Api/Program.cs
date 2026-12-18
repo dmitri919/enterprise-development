@@ -2,9 +2,12 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using BeautySalon.Application;
 using BeautySalon.Infrastructure.InMemory;
+using BeautySalon.ServiceDefaults;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddServiceDefaults();
 
 builder.Services.AddApplication();
 builder.Services.AddInMemoryInfrastructure();
@@ -19,6 +22,8 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+app.MapDefaultEndpoints();
+
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     StatusCodeSelector = exception => exception is ValidationException
@@ -30,6 +35,9 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+
+    app.MapGet("/", () => Results.Redirect("/scalar"))
+        .ExcludeFromDescription();
 }
 
 app.UseHttpsRedirection();

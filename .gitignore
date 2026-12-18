@@ -428,3 +428,5 @@ FodyWeavers.xsd
 *.msm
 *.msp
 /BeautySalon.Api/BeautySalon.Api.http
+/BeautySalon.Infrastructure.EfCore/.config/dotnet-tools.json
+/BeautySalon.Infrastructure.EfCore/.config/dotnet-tools.json

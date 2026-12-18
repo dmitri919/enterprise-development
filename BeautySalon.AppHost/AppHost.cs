@@ -1,6 +1,14 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddDotnetProject("beautysalon-api", "../BeautySalon.Api/BeautySalon.Api.csproj")
+var mysql = builder.AddMySql("mysql")
+    .WithImageTag("8.4")
+    .WithDataVolume("beautysalon-mysql-data");
+
+var database = mysql.AddDatabase("beautysalon");
+
+builder.AddProject<Projects.BeautySalon_Api>("beautysalon-api")
+    .WithReference(database)
+    .WaitFor(database)
     .WithHttpHealthCheck("/health");
 
 builder.Build().Run();
