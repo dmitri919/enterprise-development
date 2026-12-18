@@ -69,7 +69,7 @@ public class CatalogController(ICatalogService service, ILogger<CatalogControlle
     public async Task<ActionResult<IReadOnlyList<AppointmentDto>>> GetAppointments(int id, CancellationToken ct)
     {
         logger.LogInformation("GET api/services/{Id}/appointments", id);
-        var result = await service.GetAppointmentsAsync(id, ct);
+        var result = await service.GetAppointments(id, ct);
         return result is null ? NotFound() : Ok(result);
     }
 }

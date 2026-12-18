@@ -21,7 +21,7 @@ public sealed class AnalyticsService(
     private const int TopServicesCount = 5;
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<MasterDto>> GetExperiencedMastersAsync(CancellationToken cancellationToken = default)
+    public IReadOnlyList<MasterDto> GetExperiencedMasters()
     {
         var masters = await masterRepository.GetAll(cancellationToken);
         var result = masters
@@ -35,7 +35,7 @@ public sealed class AnalyticsService(
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<FreeSlotDto>?> GetFreeSlotsAsync(int masterId, DateOnly date, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<FreeSlotDto>?> GetFreeSlots(int masterId, DateOnly date, CancellationToken cancellationToken = default)
     {
         if (await masterRepository.GetById(masterId, cancellationToken) is null)
         {

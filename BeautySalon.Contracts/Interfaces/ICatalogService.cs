@@ -2,9 +2,13 @@
 
 namespace BeautySalon.Contracts.Interfaces;
 
-/// <summary>Служба управления справочником услуг.</summary>
+/// <summary>
+/// Служба управления справочником услуг.
+/// </summary>
 public interface ICatalogService : ICrudService<ServiceDto, CreateUpdateServiceDto>
 {
-    /// <summary>Записи на услугу. null — услуга не найдена (404).</summary>
-    public Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(int serviceId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Записи на услугу.
+    /// </summary>
+    public IReadOnlyList<AppointmentDto>? GetAppointments(int serviceId);
 }

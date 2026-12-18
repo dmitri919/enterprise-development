@@ -20,7 +20,7 @@ public class AnalyticsController(
     public async Task<ActionResult<IReadOnlyList<MasterDto>>> GetExperiencedMasters(CancellationToken ct)
     {
         logger.LogInformation("GET api/analytics/experienced-masters");
-        return Ok(await service.GetExperiencedMastersAsync(ct));
+        return Ok(await service.GetExperiencedMasters(ct));
     }
 
     /// <summary>2. Окошки мастера за дату (сегодня).</summary>
@@ -33,7 +33,7 @@ public class AnalyticsController(
         var day = date ?? DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
         logger.LogInformation("GET api/analytics/masters/{MasterId}/free-slots на {Date}", masterId, day);
 
-        var result = await service.GetFreeSlotsAsync(masterId, day, ct);
+        var result = await service.GetFreeSlots(masterId, day, ct);
         return result is null ? NotFound() : Ok(result);
     }
 
@@ -43,7 +43,7 @@ public class AnalyticsController(
     public async Task<ActionResult<IReadOnlyList<PopularServiceDto>>> GetTopServices(CancellationToken ct)
     {
         logger.LogInformation("GET api/analytics/top-services");
-        return Ok(await service.GetTopPopularServicesAsync(ct));
+        return Ok(await service.GetTopPopularServices(ct));
     }
 
     /// <summary>4. Повторные записи клиентов за последний месяц.</summary>
@@ -61,6 +61,6 @@ public class AnalyticsController(
     public async Task<ActionResult<IReadOnlyList<ClientDto>>> GetMultiMasterClients(CancellationToken ct)
     {
         logger.LogInformation("GET api/analytics/multi-master-clients");
-        return Ok(await service.GetClientsWithMultipleMastersAsync(ct));
+        return Ok(await service.GetClientsWithMultipleMasters(ct));
     }
 }

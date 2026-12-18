@@ -2,5 +2,7 @@
 
 namespace BeautySalon.Contracts.Interfaces;
 
-/// <summary>Служба управления записями на услуги.</summary>
+/// <summary>
+/// Служба управления записями на услуги.
+/// </summary>
 public interface IAppointmentService : ICrudService<AppointmentDto, CreateUpdateAppointmentDto>;

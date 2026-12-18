@@ -1,46 +1,74 @@
-﻿using BeautySalon.Application.Mapping;
+﻿using System.ComponentModel.DataAnnotations;
+using BeautySalon.Application.Mapping;
 using BeautySalon.Contracts.Dtos;
 using BeautySalon.Contracts.Interfaces;
 using BeautySalon.Domain.Interfaces;
 using BeautySalon.Domain.Models;
 using Microsoft.Extensions.Logging;
-using System.ComponentModel.DataAnnotations;
 
 namespace BeautySalon.Application.Services;
 
-/// <summary>Служба управления справочником услуг.</summary>
-public sealed class CatalogService(
+/// <summary>
+/// Управляет справочником услуг салона.
+/// </summary>
+/// <param name="repository">Репозиторий услуг.</param>
+/// <param name="appointmentRepository">Репозиторий записей.</param>
+/// <param name="logger">Журнал операций.</param>
+public sealed class ServiceCatalog(
     IRepository<Service> repository,
     IRepository<Appointment> appointmentRepository,
-    ILogger<CatalogService> logger)
-    : CrudServiceBase<Service, ServiceDto, CreateUpdateServiceDto>(repository, logger), ICatalogService
+    ILogger<ServiceCatalog> logger)
+    : CrudServiceBase<Service, ServiceDto, CreateUpdateServiceDto>(
+        repository, logger), ICatalogService
 {
-    protected override ServiceDto ToDto(Service entity) => entity.ToDto();
-    protected override Service ToEntity(CreateUpdateServiceDto dto) => dto.ToEntity();
+    /// <summary>
+    /// Преобразует услугу в DTO.
+    /// </summary>
+    protected override ServiceDto ToDto(Service entity) =>
+        entity.ToDto();
 
-    public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(int serviceId, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Создаёт услугу из данных запроса.
+    /// </summary>
+    protected override Service ToEntity(CreateUpdateServiceDto dto) =>
+        dto.ToEntity();
+
+    /// <summary>
+    /// Возвращает записи на указанную услугу.
+    /// </summary>
+    /// <param name="serviceId">Идентификатор услуги.</param>
+    public IReadOnlyList<AppointmentDto>? GetAppointments(int serviceId)
     {
-        if (await Repository.GetById(serviceId, cancellationToken) is null)
+        if (Repository.GetById(serviceId) is null)
         {
-            Logger.LogWarning("Записи на услугу: услуга {ServiceId} не найдена", serviceId);
+            Logger.LogWarning(
+                "Услуга {ServiceId} не найдена", serviceId);
+
             return null;
         }
 
-        var appointments = await appointmentRepository.GetAll(cancellationToken);
-        var result = appointments
+        var result = appointmentRepository.GetAll()
             .Where(a => a.ServiceId == serviceId)
             .OrderBy(a => a.StartDateTime)
             .Select(a => a.ToDto())
             .ToList();
 
-        Logger.LogInformation("Услуга {ServiceId}: найдено {Count} записей", serviceId, result.Count);
+        Logger.LogInformation(
+            "Для услуги {ServiceId} найдено {Count} записей",
+            serviceId, result.Count);
+
         return result;
     }
 
-    protected override async Task ValidateDeleteAsync(int id, CancellationToken cancellationToken)
+    /// <summary>
+    /// Проверяет наличие записей перед удалением услуги.
+    /// </summary>
+    protected override void ValidateDelete(int id)
     {
-        var appointments = await appointmentRepository.GetAll(cancellationToken);
-        if (appointments.Any(a => a.ServiceId == id))
-            throw new ValidationException($"Нельзя удалить услугу {id}: есть связанные записи");
+        if (appointmentRepository.GetAll().Any(a => a.ServiceId == id))
+        {
+            throw new ValidationException(
+                "Нельзя удалить услугу, на которую существуют записи");
+        }
     }
 }

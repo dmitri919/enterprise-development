@@ -69,7 +69,7 @@ public class ClientsController(IClientService service, ILogger<ClientsController
     public async Task<ActionResult<IReadOnlyList<AppointmentDto>>> GetAppointments(int id, CancellationToken ct)
     {
         logger.LogInformation("GET api/clients/{Id}/appointments", id);
-        var result = await service.GetAppointmentsAsync(id, ct);
+        var result = await service.GetAppointments(id, ct);
         return result is null ? NotFound() : Ok(result);
     }
 
@@ -80,7 +80,7 @@ public class ClientsController(IClientService service, ILogger<ClientsController
     public async Task<ActionResult<IReadOnlyList<MasterDto>>> GetMasters(int id, CancellationToken ct)
     {
         logger.LogInformation("GET api/clients/{Id}/masters", id);
-        var result = await service.GetMastersAsync(id, ct);
+        var result = await service.GetMasters(id, ct);
         return result is null ? NotFound() : Ok(result);
     }
 }
