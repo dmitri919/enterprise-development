@@ -6,23 +6,31 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BeautySalon.Infrastructure.InMemory;
 
 /// <summary>
-/// Регистрация in-memory хранилища с засидкой из DataSeed.
+/// Регистрирует репозитории для хранения данных салона в памяти.
 /// </summary>
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInMemoryInfrastructure(this IServiceCollection services)
+    /// <summary>
+    /// Подключает репозитории с начальными данными салона.
+    /// </summary>
+    /// <param name="services">Коллекция служб приложения.</param>
+    /// <returns>
+    /// Коллекция служб с зарегистрированными репозиториями.
+    /// </returns>
+    public static IServiceCollection AddInMemoryInfrastructure(
+        this IServiceCollection services)
     {
         services.AddSingleton<IRepository<Client>>(_ =>
-            new InMemoryRepository<Client>(DataSeed.Clients.Select(c => c.Clone())));
+            new InMemoryRepository<Client>(DataSeed.Clients));
 
         services.AddSingleton<IRepository<Master>>(_ =>
-            new InMemoryRepository<Master>(DataSeed.Masters.Select(m => m.Clone())));
+            new InMemoryRepository<Master>(DataSeed.Masters));
 
         services.AddSingleton<IRepository<Service>>(_ =>
-            new InMemoryRepository<Service>(DataSeed.Services.Select(s => s.Clone())));
+            new InMemoryRepository<Service>(DataSeed.Services));
 
         services.AddSingleton<IRepository<Appointment>>(_ =>
-            new InMemoryRepository<Appointment>(DataSeed.Appointments.Select(a => a.Clone())));
+            new InMemoryRepository<Appointment>(DataSeed.Appointments));
 
         return services;
     }
