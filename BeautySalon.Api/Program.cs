@@ -3,6 +3,7 @@ using BeautySalon.Application;
 using BeautySalon.Infrastructure.InMemory;
 using BeautySalon.ServiceDefaults;
 using System.Text.Json.Serialization;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
@@ -26,8 +27,7 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseSwaggerUI(options =>
-        options.SwaggerEndpoint("/openapi/v1.json", "BeautySalon API v1"));
+    app.MapScalarApiReference();
 }
 app.UseHttpsRedirection();
 app.MapControllers();
