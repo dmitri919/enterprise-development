@@ -1,4 +1,5 @@
-﻿using BeautySalon.Domain.Interfaces;
+﻿using BeautySalon.Domain.Data;
+using BeautySalon.Domain.Interfaces;
 using BeautySalon.Domain.Models;
 using BeautySalon.Infrastructure.InMemory.Repositories;
 using Microsoft.Extensions.DependencyInjection;

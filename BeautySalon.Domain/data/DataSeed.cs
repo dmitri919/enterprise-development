@@ -1,7 +1,7 @@
 ﻿using BeautySalon.Domain.Models;
 using BeautySalon.Enums;
 
-namespace BeautySalon.Infrastructure.InMemory;
+namespace BeautySalon.Domain.Data;
 
 /// <summary>
 /// Тестовые данные для предметной области салона красоты.
