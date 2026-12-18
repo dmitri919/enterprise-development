@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="BeautySalon.Api/BeautySalon.Api.csproj" Id="c3614993-eab2-439a-89e0-4e088b53a163" />
+  <Project Path="BeautySalon.AppHost/BeautySalon.AppHost.csproj" />
   <Project Path="BeautySalon.Application/BeautySalon.Application.csproj" Id="17b8d102-eef5-4427-97a5-6b556589a232" />
   <Project Path="BeautySalon.Contracts/BeautySalon.Contracts.csproj" Id="937785d1-11e3-487c-abc2-ebae31d748f9" />
   <Project Path="BeautySalon.Domain/BeautySalon.Domain.csproj">
@@ -7,6 +8,7 @@
   </Project>
   <Project Path="BeautySalon.Enums/BeautySalon.Enums.csproj" Id="879a7de8-4080-4664-a9c6-01bc3a4c387c" />
   <Project Path="BeautySalon.Infrastructure.InMemory/BeautySalon.Infrastructure.InMemory.csproj" Id="02495b35-ec3a-41cc-95c2-9ad526ecf388" />
+  <Project Path="BeautySalon.ServiceDefaults/BeautySalon.ServiceDefaults.csproj" />
   <Project Path="BeautySalon.Tests/BeautySalon.Tests.csproj">
     <BuildDependency Project="BeautySalon.Enums/BeautySalon.Enums.csproj" />
   </Project>
