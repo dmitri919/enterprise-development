@@ -15,14 +15,14 @@ namespace BeautySalon.Application.Services;
 /// <param name="repository">Репозиторий сущностей.</param>
 /// <param name="logger">Журнал операций.</param>
 public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
-    IRepository<TEntity> repository,
+    IAsyncRepository<TEntity> repository,
     ILogger logger)
     where TEntity : class, IEntity
 {
     /// <summary>
     /// Репозиторий сущностей.
     /// </summary>
-    protected IRepository<TEntity> Repository { get; } = repository;
+    protected IAsyncRepository<TEntity> Repository { get; } = repository;
 
     /// <summary>
     /// Журнал операций службы.
@@ -34,39 +34,47 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// <summary>
     /// Преобразует сущность в DTO.
     /// </summary>
+    /// <param name="entity">Сущность из базы данных.</param>
     protected abstract TDto ToDto(TEntity entity);
 
     /// <summary>
     /// Создаёт сущность из данных запроса.
     /// </summary>
+    /// <param name="dto">Входные данные.</param>
     protected abstract TEntity ToEntity(TCreateUpdateDto dto);
 
     /// <summary>
-    /// Проверяет данные перед созданием или обновлением.
+    /// Проверяет поля запроса перед сохранением.
     /// </summary>
-    /// <param name="dto">Проверяемые данные.</param>
-    /// <param name="updatingId">
-    /// Идентификатор обновляемой сущности или null при создании.
-    /// </param>
-    protected virtual void Validate(
-        TCreateUpdateDto dto,
-        int? updatingId)
-    {
-    }
+    /// <param name="dto">Входные данные.</param>
+    protected abstract void Validate(TCreateUpdateDto dto);
 
     /// <summary>
-    /// Проверяет возможность удаления сущности.
+    /// Проверяет ограничения, для которых нужны данные из базы.
     /// </summary>
-    protected virtual void ValidateDelete(int id)
-    {
-    }
+    /// <param name="dto">Входные данные.</param>
+    /// <param name="updatingId">Идентификатор при обновлении или null при создании.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    protected virtual Task ValidateReferencesAsync(
+        TCreateUpdateDto dto, int? updatingId, CancellationToken ct) =>
+        Task.CompletedTask;
 
     /// <summary>
-    /// Возвращает все сущности.
+    /// Проверяет зависимости перед удалением.
     /// </summary>
-    public IReadOnlyList<TDto> GetAll()
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    protected virtual Task ValidateDeleteAsync(int id, CancellationToken ct) =>
+        Task.CompletedTask;
+
+    /// <summary>
+    /// Возвращает все элементы.
+    /// </summary>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public async Task<IReadOnlyList<TDto>> GetAllAsync(
+        CancellationToken ct)
     {
-        var entities = Repository.GetAll();
+        var entities = await Repository.GetAllAsync(ct);
 
         Logger.LogInformation(
             "Получено {Count} сущностей {Entity}",
@@ -76,11 +84,14 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     }
 
     /// <summary>
-    /// Возвращает сущность по идентификатору.
+    /// Возвращает элемент по идентификатору.
     /// </summary>
-    public TDto? GetById(int id)
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public async Task<TDto?> GetByIdAsync(
+        int id, CancellationToken ct)
     {
-        var entity = Repository.GetById(id);
+        var entity = await Repository.GetByIdAsync(id, ct);
 
         if (entity is null)
         {
@@ -95,13 +106,17 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     }
 
     /// <summary>
-    /// Проверяет данные и создаёт сущность.
+    /// Создаёт новый элемент.
     /// </summary>
-    public TDto Create(TCreateUpdateDto dto)
+    /// <param name="dto">Входные данные.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public async Task<TDto> CreateAsync(
+        TCreateUpdateDto dto, CancellationToken ct)
     {
-        Validate(dto, null);
+        Validate(dto);
+        await ValidateReferencesAsync(dto, null, ct);
 
-        var entity = Repository.Add(ToEntity(dto));
+        var entity = await Repository.AddAsync(ToEntity(dto), ct);
 
         Logger.LogInformation(
             "Создана сущность {Entity} с идентификатором {Id}",
@@ -111,11 +126,15 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     }
 
     /// <summary>
-    /// Обновляет существующую сущность.
+    /// Обновляет существующий элемент.
     /// </summary>
-    public bool Update(int id, TCreateUpdateDto dto)
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="dto">Входные данные.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public async Task<bool> UpdateAsync(
+        int id, TCreateUpdateDto dto, CancellationToken ct)
     {
-        if (Repository.GetById(id) is null)
+        if (!await Repository.AnyAsync(e => e.Id == id, ct))
         {
             Logger.LogWarning(
                 "{Entity} с идентификатором {Id} не найдена",
@@ -124,12 +143,13 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
             return false;
         }
 
-        Validate(dto, id);
+        Validate(dto);
+        await ValidateReferencesAsync(dto, id, ct);
 
         var updated = ToEntity(dto);
         updated.Id = id;
 
-        if (!Repository.Update(updated))
+        if (!await Repository.UpdateAsync(updated, ct))
             return false;
 
         Logger.LogInformation(
@@ -140,22 +160,16 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     }
 
     /// <summary>
-    /// Удаляет сущность после проверки связанных данных.
+    /// Удаляет элемент по идентификатору.
     /// </summary>
-    public bool Delete(int id)
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public async Task<bool> DeleteAsync(
+        int id, CancellationToken ct)
     {
-        if (Repository.GetById(id) is null)
-        {
-            Logger.LogWarning(
-                "{Entity} с идентификатором {Id} не найдена",
-                EntityName, id);
+        await ValidateDeleteAsync(id, ct);
 
-            return false;
-        }
-
-        ValidateDelete(id);
-
-        if (!Repository.Delete(id))
+        if (!await Repository.DeleteAsync(id, ct))
             return false;
 
         Logger.LogInformation(

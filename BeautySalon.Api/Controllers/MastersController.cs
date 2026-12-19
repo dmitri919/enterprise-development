@@ -20,31 +20,33 @@ public class MastersController(
     /// <summary>
     /// Возвращает всех мастеров салона.
     /// </summary>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet]
     [ProducesResponseType(
         typeof(IReadOnlyList<MasterDto>),
         StatusCodes.Status200OK)]
-    public ActionResult<IReadOnlyList<MasterDto>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<MasterDto>>> GetAll(CancellationToken ct)
     {
         logger.LogInformation("GET api/masters");
 
-        return Ok(service.GetAll());
+        return Ok(await service.GetAllAsync(ct));
     }
 
     /// <summary>
     /// Возвращает мастера по идентификатору.
     /// </summary>
     /// <param name="id">Идентификатор мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet("{id:int}")]
     [ProducesResponseType(
         typeof(MasterDto),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<MasterDto> GetById(int id)
+    public async Task<ActionResult<MasterDto>> GetById(int id, CancellationToken ct)
     {
         logger.LogInformation("GET api/masters/{Id}", id);
 
-        var dto = service.GetById(id);
+        var dto = await service.GetByIdAsync(id, ct);
 
         return dto is null ? NotFound() : Ok(dto);
     }
@@ -53,17 +55,20 @@ public class MastersController(
     /// Добавляет нового мастера.
     /// </summary>
     /// <param name="dto">Данные нового мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpPost]
     [ProducesResponseType(
         typeof(MasterDto),
         StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
-    public ActionResult<MasterDto> Create(CreateUpdateMasterDto dto)
+    public async Task<ActionResult<MasterDto>> Create(
+        CreateUpdateMasterDto dto,
+        CancellationToken ct)
     {
         logger.LogInformation("POST api/masters");
 
-        var created = service.Create(dto);
+        var created = await service.CreateAsync(dto, ct);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -76,16 +81,20 @@ public class MastersController(
     /// </summary>
     /// <param name="id">Идентификатор мастера.</param>
     /// <param name="dto">Изменённые данные мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
-    public IActionResult Update(int id, CreateUpdateMasterDto dto)
+    public async Task<IActionResult> Update(
+        int id,
+        CreateUpdateMasterDto dto,
+        CancellationToken ct)
     {
         logger.LogInformation("PUT api/masters/{Id}", id);
 
-        return service.Update(id, dto)
+        return await service.UpdateAsync(id, dto, ct)
             ? NoContent()
             : NotFound();
     }
@@ -94,15 +103,16 @@ public class MastersController(
     /// Удаляет мастера из салона.
     /// </summary>
     /// <param name="id">Идентификатор мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("DELETE api/masters/{Id}", id);
 
-        return service.Delete(id)
+        return await service.DeleteAsync(id, ct)
             ? NoContent()
             : NotFound();
     }
@@ -111,17 +121,20 @@ public class MastersController(
     /// Возвращает записи клиентов к указанному мастеру.
     /// </summary>
     /// <param name="id">Идентификатор мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet("{id:int}/appointments")]
     [ProducesResponseType(
         typeof(IReadOnlyList<AppointmentDto>),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<IReadOnlyList<AppointmentDto>> GetAppointments(int id)
+    public async Task<ActionResult<IReadOnlyList<AppointmentDto>>> GetAppointments(
+        int id,
+        CancellationToken ct)
     {
         logger.LogInformation(
             "GET api/masters/{Id}/appointments", id);
 
-        var result = service.GetAppointments(id);
+        var result = await service.GetAppointmentsAsync(id, ct);
 
         return result is null ? NotFound() : Ok(result);
     }
@@ -130,17 +143,20 @@ public class MastersController(
     /// Возвращает клиентов указанного мастера без повторений.
     /// </summary>
     /// <param name="id">Идентификатор мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet("{id:int}/clients")]
     [ProducesResponseType(
         typeof(IReadOnlyList<ClientDto>),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<IReadOnlyList<ClientDto>> GetClients(int id)
+    public async Task<ActionResult<IReadOnlyList<ClientDto>>> GetClients(
+        int id,
+        CancellationToken ct)
     {
         logger.LogInformation(
             "GET api/masters/{Id}/clients", id);
 
-        var result = service.GetClients(id);
+        var result = await service.GetClientsAsync(id, ct);
 
         return result is null ? NotFound() : Ok(result);
     }

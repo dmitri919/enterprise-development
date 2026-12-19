@@ -20,31 +20,33 @@ public class ClientsController(
     /// <summary>
     /// Возвращает всех клиентов салона.
     /// </summary>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet]
     [ProducesResponseType(
         typeof(IReadOnlyList<ClientDto>),
         StatusCodes.Status200OK)]
-    public ActionResult<IReadOnlyList<ClientDto>> GetAll()
+    public async Task<ActionResult<IReadOnlyList<ClientDto>>> GetAll(CancellationToken ct)
     {
         logger.LogInformation("GET api/clients");
 
-        return Ok(service.GetAll());
+        return Ok(await service.GetAllAsync(ct));
     }
 
     /// <summary>
     /// Возвращает клиента по идентификатору.
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet("{id:int}")]
     [ProducesResponseType(
         typeof(ClientDto),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<ClientDto> GetById(int id)
+    public async Task<ActionResult<ClientDto>> GetById(int id, CancellationToken ct)
     {
         logger.LogInformation("GET api/clients/{Id}", id);
 
-        var dto = service.GetById(id);
+        var dto = await service.GetByIdAsync(id, ct);
 
         return dto is null ? NotFound() : Ok(dto);
     }
@@ -53,17 +55,20 @@ public class ClientsController(
     /// Создаёт нового клиента.
     /// </summary>
     /// <param name="dto">Данные нового клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpPost]
     [ProducesResponseType(
         typeof(ClientDto),
         StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
-    public ActionResult<ClientDto> Create(CreateUpdateClientDto dto)
+    public async Task<ActionResult<ClientDto>> Create(
+        CreateUpdateClientDto dto,
+        CancellationToken ct)
     {
         logger.LogInformation("POST api/clients");
 
-        var created = service.Create(dto);
+        var created = await service.CreateAsync(dto, ct);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -76,16 +81,20 @@ public class ClientsController(
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
     /// <param name="dto">Изменённые данные клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
-    public IActionResult Update(int id, CreateUpdateClientDto dto)
+    public async Task<IActionResult> Update(
+        int id,
+        CreateUpdateClientDto dto,
+        CancellationToken ct)
     {
         logger.LogInformation("PUT api/clients/{Id}", id);
 
-        return service.Update(id, dto)
+        return await service.UpdateAsync(id, dto, ct)
             ? NoContent()
             : NotFound();
     }
@@ -94,15 +103,16 @@ public class ClientsController(
     /// Удаляет клиента из салона.
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         logger.LogInformation("DELETE api/clients/{Id}", id);
 
-        return service.Delete(id)
+        return await service.DeleteAsync(id, ct)
             ? NoContent()
             : NotFound();
     }
@@ -111,18 +121,20 @@ public class ClientsController(
     /// Возвращает записи клиента на услуги.
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet("{id:int}/appointments")]
     [ProducesResponseType(
         typeof(IReadOnlyList<AppointmentDto>),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<IReadOnlyList<AppointmentDto>>
-        GetAppointments(int id)
+    public async Task<ActionResult<IReadOnlyList<AppointmentDto>>> GetAppointments(
+        int id,
+        CancellationToken ct)
     {
         logger.LogInformation(
             "GET api/clients/{Id}/appointments", id);
 
-        var result = service.GetAppointments(id);
+        var result = await service.GetAppointmentsAsync(id, ct);
 
         return result is null ? NotFound() : Ok(result);
     }
@@ -131,17 +143,20 @@ public class ClientsController(
     /// Возвращает мастеров, к которым записан клиент.
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet("{id:int}/masters")]
     [ProducesResponseType(
         typeof(IReadOnlyList<MasterDto>),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public ActionResult<IReadOnlyList<MasterDto>> GetMasters(int id)
+    public async Task<ActionResult<IReadOnlyList<MasterDto>>> GetMasters(
+        int id,
+        CancellationToken ct)
     {
         logger.LogInformation(
             "GET api/clients/{Id}/masters", id);
 
-        var result = service.GetMasters(id);
+        var result = await service.GetMastersAsync(id, ct);
 
         return result is null ? NotFound() : Ok(result);
     }

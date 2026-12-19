@@ -12,17 +12,21 @@ public interface IMasterService
     /// Возвращает записи клиентов к указанному мастеру.
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     /// <returns>
     /// Список записей или null, если мастер не найден.
     /// </returns>
-    public IReadOnlyList<AppointmentDto>? GetAppointments(int masterId);
+    public Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(
+        int masterId, CancellationToken ct);
 
     /// <summary>
     /// Возвращает клиентов указанного мастера.
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     /// <returns>
     /// Список клиентов или null, если мастер не найден.
     /// </returns>
-    public IReadOnlyList<ClientDto>? GetClients(int masterId);
+    public Task<IReadOnlyList<ClientDto>?> GetClientsAsync(
+        int masterId, CancellationToken ct);
 }

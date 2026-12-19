@@ -13,14 +13,10 @@ namespace BeautySalon.Application.Services;
 /// </summary>
 /// <param name="repository">Репозиторий записей.</param>
 /// <param name="clientRepository">Репозиторий клиентов.</param>
-/// <param name="masterRepository">Репозиторий мастеров.</param>
-/// <param name="serviceRepository">Репозиторий услуг.</param>
 /// <param name="logger">Журнал операций.</param>
 public sealed class AppointmentService(
-    IRepository<Appointment> repository,
-    IRepository<Client> clientRepository,
-    IRepository<Master> masterRepository,
-    IRepository<Service> serviceRepository,
+    IAsyncRepository<Appointment> repository,
+    IAsyncRepository<Client> clientRepository,
     ILogger<AppointmentService> logger)
     : CrudServiceBase<Appointment, AppointmentDto,
         CreateUpdateAppointmentDto>(repository, logger),
@@ -29,65 +25,38 @@ public sealed class AppointmentService(
     /// <summary>
     /// Преобразует запись клиента в DTO.
     /// </summary>
+    /// <param name="entity">Доменная сущность.</param>
     protected override AppointmentDto ToDto(Appointment entity) =>
         entity.ToDto();
 
     /// <summary>
     /// Создаёт запись клиента из данных запроса.
     /// </summary>
+    /// <param name="dto">Данные запроса.</param>
     protected override Appointment ToEntity(
         CreateUpdateAppointmentDto dto) =>
         dto.ToEntity();
 
     /// <summary>
-    /// Проверяет существование клиента, мастера и услуги, а также занятость мастера в выбранное время.
+    /// Проверяет дату записи перед сохранением в MySQL.
+    /// </summary>
+    /// <param name="dto">Данные запроса.</param>
+    protected override void Validate(CreateUpdateAppointmentDto dto)
+    {
+        if (dto.StartDateTime.Year < 1000)
+            throw new ValidationException("Недопустимая дата записи.");
+    }
+
+    /// <summary>
+    /// Проверяет наличие клиента.
     /// </summary>
     /// <param name="dto">Данные записи.</param>
-    /// <param name="updatingId">
-    /// Идентификатор изменяемой записи или null при создании.
-    /// </param>
-    protected override void Validate(
-        CreateUpdateAppointmentDto dto,
-        int? updatingId)
+    /// <param name="updatingId">Идентификатор при обновлении или null при создании.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    protected override async Task ValidateReferencesAsync(
+        CreateUpdateAppointmentDto dto, int? updatingId, CancellationToken ct)
     {
-        if (clientRepository.GetById(dto.ClientId) is null)
-        {
-            throw new ValidationException(
-                $"Клиент {dto.ClientId} не найден");
-        }
-
-        if (masterRepository.GetById(dto.MasterId) is null)
-        {
-            throw new ValidationException(
-                $"Мастер {dto.MasterId} не найден");
-        }
-
-        var service = serviceRepository.GetById(dto.ServiceId)
-            ?? throw new ValidationException(
-                $"Услуга {dto.ServiceId} не найдена");
-
-        var newStart = dto.StartDateTime;
-        var newEnd = newStart + service.Duration;
-
-        var servicesById = serviceRepository.GetAll()
-            .ToDictionary(s => s.Id);
-
-        var masterAppointments = Repository.GetAll()
-            .Where(a => a.MasterId == dto.MasterId &&
-                        a.Id != updatingId);
-
-        var hasConflict = masterAppointments.Any(a =>
-            newStart < a.StartDateTime + servicesById[a.ServiceId].Duration &&
-            a.StartDateTime < newEnd);
-
-        if (hasConflict)
-        {
-            Logger.LogWarning(
-                "Мастер {MasterId} занят в интервале {Start}–{End}",
-                dto.MasterId, newStart, newEnd);
-
-            throw new ValidationException(
-                $"Мастер {dto.MasterId} уже занят в это время");
-        }
+        if (!await clientRepository.AnyAsync(c => c.Id == dto.ClientId, ct))
+            throw new ValidationException($"Клиент {dto.ClientId} не найден");
     }
 }

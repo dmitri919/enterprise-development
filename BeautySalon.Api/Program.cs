@@ -3,7 +3,6 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using BeautySalon.Application;
 using BeautySalon.Infrastructure.EfCore;
-using BeautySalon.Infrastructure.InMemory;
 using BeautySalon.ServiceDefaults;
 using Scalar.AspNetCore;
 
@@ -16,7 +15,6 @@ builder.AddMySqlDbContext<BeautySalonDbContext>(
     settings => settings.ServerVersion = "8.4.0");
 
 builder.Services.AddApplication();
-builder.Services.AddInMemoryInfrastructure();
 builder.Services.AddEfCoreInfrastructure();
 
 builder.Services.AddControllers()

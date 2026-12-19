@@ -12,25 +12,40 @@ public interface ICrudService<TDto, TCreateUpdateDto>
     /// <summary>
     /// Возвращает все элементы.
     /// </summary>
-    public IReadOnlyList<TDto> GetAll();
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<IReadOnlyList<TDto>> GetAllAsync(
+        CancellationToken ct);
 
     /// <summary>
     /// Возвращает элемент по идентификатору.
     /// </summary>
-    public TDto? GetById(int id);
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<TDto?> GetByIdAsync(
+        int id, CancellationToken ct);
 
     /// <summary>
     /// Создаёт новый элемент.
     /// </summary>
-    public TDto Create(TCreateUpdateDto dto);
+    /// <param name="dto">Входные данные.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<TDto> CreateAsync(
+        TCreateUpdateDto dto, CancellationToken ct);
 
     /// <summary>
     /// Обновляет существующий элемент.
     /// </summary>
-    public bool Update(int id, TCreateUpdateDto dto);
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="dto">Входные данные.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> UpdateAsync(
+        int id, TCreateUpdateDto dto, CancellationToken ct);
 
     /// <summary>
     /// Удаляет элемент по идентификатору.
     /// </summary>
-    public bool Delete(int id);
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> DeleteAsync(
+        int id, CancellationToken ct);
 }

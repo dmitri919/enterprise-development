@@ -12,18 +12,22 @@ public interface IClientService
     /// Возвращает записи указанного клиента.
     /// </summary>
     /// <param name="clientId">Идентификатор клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     /// <returns>
     /// Список записей или null, если клиент не найден.
     /// </returns>
-    public IReadOnlyList<AppointmentDto>? GetAppointments(int clientId);
+    public Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(
+        int clientId, CancellationToken ct);
 
     /// <summary>
     /// Возвращает мастеров, к которым записан клиент.
     /// </summary>
     /// <param name="clientId">Идентификатор клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     /// <returns>
     /// Список мастеров без повторений или null,
     /// если клиент не найден.
     /// </returns>
-    public IReadOnlyList<MasterDto>? GetMasters(int clientId);
+    public Task<IReadOnlyList<MasterDto>?> GetMastersAsync(
+        int clientId, CancellationToken ct);
 }

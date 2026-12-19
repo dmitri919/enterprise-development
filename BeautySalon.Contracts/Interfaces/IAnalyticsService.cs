@@ -9,35 +9,43 @@ namespace BeautySalon.Contracts.Interfaces;
 public interface IAnalyticsService
 {
     /// <summary>
-    /// 1. Мастера со стажем не менее 5 лет.
+    /// Возвращает мастеров со стажем не менее пяти лет.
     /// </summary>
-    public IReadOnlyList<MasterDto> GetExperiencedMasters();
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<IReadOnlyList<MasterDto>> GetExperiencedMastersAsync(
+        CancellationToken ct);
 
     /// <summary>
-    /// 2. Окошки мастера за указанную дату.
+    /// Возвращает свободные интервалы мастера за указанную дату.
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
     /// <param name="date">Дата посещения.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
     /// <returns>
     /// Список свободных интервалов или null,
     /// если мастер не найден.
     /// </returns>
-    public IReadOnlyList<FreeSlotDto>? GetFreeSlots(
-        int masterId,
-        DateOnly date);
+    public Task<IReadOnlyList<FreeSlotDto>?> GetFreeSlotsAsync(
+        int masterId, DateOnly date, CancellationToken ct);
 
     /// <summary>
-    /// 3. Пять наиболее популярных услуг салона.
+    /// Возвращает пять наиболее популярных услуг салона.
     /// </summary>
-    public IReadOnlyList<PopularServiceDto> GetTopPopularServices();
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<IReadOnlyList<PopularServiceDto>> GetTopPopularServicesAsync(
+        CancellationToken ct);
 
     /// <summary>
-    /// 4. Повторные записи клиентов за последний месяц.
+    /// Возвращает отчёт о повторных записях за последний месяц.
     /// </summary>
-    public RepeatAppointmentsReportDto GetRepeatAppointmentsReport();
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<RepeatAppointmentsReportDto> GetRepeatAppointmentsReportAsync(
+        CancellationToken ct);
 
     /// <summary>
-    /// 5. Клиенты, записанные к нескольким мастерам, по дате рождения.
+    /// Возвращает клиентов нескольких мастеров по дате рождения.
     /// </summary>
-    public IReadOnlyList<ClientDto> GetClientsWithMultipleMasters();
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<IReadOnlyList<ClientDto>> GetClientsWithMultipleMastersAsync(
+        CancellationToken ct);
 }

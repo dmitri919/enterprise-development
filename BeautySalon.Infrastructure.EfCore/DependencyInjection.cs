@@ -28,7 +28,9 @@ public static class DependencyInjection
             EfRepository<Service>>();
 
         services.AddScoped<IAsyncRepository<Appointment>,
-            EfRepository<Appointment>>();
+            AppointmentRepository>();
+
+        services.AddScoped<ISalonQueries, SalonQueries>();
 
         return services;
     }

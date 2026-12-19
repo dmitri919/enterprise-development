@@ -11,15 +11,15 @@ namespace BeautySalon.Application.Services;
 /// <summary>
 /// Управляет данными мастеров салона.
 /// </summary>
-/// <param name="clientRepository">Репозиторий клиентов.</param>
 /// <param name="repository">Репозиторий мастеров.</param>
 /// <param name="appointmentRepository">Репозиторий записей.</param>
+/// <param name="queries">Запросы по связям между сущностями.</param>
 /// <param name="logger">Журнал операций.</param>
 /// <param name="timeProvider">Источник текущей даты и времени.</param>
 public sealed class MasterService(
-    IRepository<Client> clientRepository,
-    IRepository<Master> repository,
-    IRepository<Appointment> appointmentRepository,
+    IAsyncRepository<Master> repository,
+    IAsyncRepository<Appointment> appointmentRepository,
+    ISalonQueries queries,
     ILogger<MasterService> logger,
     TimeProvider timeProvider)
     : CrudServiceBase<Master, MasterDto, CreateUpdateMasterDto>(
@@ -28,46 +28,52 @@ public sealed class MasterService(
     /// <summary>
     /// Преобразует данные мастера в DTO.
     /// </summary>
+    /// <param name="entity">Доменная сущность.</param>
     protected override MasterDto ToDto(Master entity) =>
         entity.ToDto();
 
     /// <summary>
     /// Создаёт мастера из данных запроса.
     /// </summary>
+    /// <param name="dto">Данные запроса.</param>
     protected override Master ToEntity(CreateUpdateMasterDto dto) =>
         dto.ToEntity();
 
     /// <summary>
-    /// Проверяет дату рождения, специализации
-    /// и уникальность номера паспорта мастера.
+    /// Проверяет дату рождения и названия специализаций.
     /// </summary>
+    /// <param name="dto">Данные запроса.</param>
     protected override void Validate(
-        CreateUpdateMasterDto dto,
-        int? updatingId)
+        CreateUpdateMasterDto dto)
     {
         var today = DateOnly.FromDateTime(
             timeProvider.GetLocalNow().DateTime);
 
-        if (dto.BirthDate > today)
+        if (dto.BirthDate.Year < 1000 || dto.BirthDate > today)
         {
             throw new ValidationException(
-                "Дата рождения не может быть в будущем");
+                "Недопустимая дата рождения");
         }
 
-        if (dto.Specializations.Any(string.IsNullOrWhiteSpace))
+        if (dto.Specializations.Count == 0 || dto.Specializations.Any(
+                name => string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100))
         {
             throw new ValidationException(
-                "Специализации не могут быть пустыми");
+                "Укажите специализации длиной от 1 до 100 символов.");
         }
+    }
 
-        var masters = Repository.GetAll();
-
-        if (masters.Any(m =>
-                m.Id != updatingId &&
-                string.Equals(
-                    m.PassportNumber,
-                    dto.PassportNumber,
-                    StringComparison.OrdinalIgnoreCase)))
+    /// <summary>
+    /// Проверяет уникальность номера паспорта среди остальных мастеров.
+    /// </summary>
+    /// <param name="dto">Данные мастера.</param>
+    /// <param name="updatingId">Идентификатор при обновлении или null при создании.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    protected override async Task ValidateReferencesAsync(
+        CreateUpdateMasterDto dto, int? updatingId, CancellationToken ct)
+    {
+        if (await Repository.AnyAsync(
+                m => m.Id != updatingId && m.PassportNumber == dto.PassportNumber, ct))
         {
             throw new ValidationException(
                 "Мастер с таким номером паспорта уже существует");
@@ -78,9 +84,11 @@ public sealed class MasterService(
     /// Возвращает записи к мастеру в хронологическом порядке.
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
-    public IReadOnlyList<AppointmentDto>? GetAppointments(int masterId)
+    /// <param name="ct">Токен отмены запроса.</param>
+    public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(
+        int masterId, CancellationToken ct)
     {
-        if (Repository.GetById(masterId) is null)
+        if (!await Repository.AnyAsync(e => e.Id == masterId, ct))
         {
             Logger.LogWarning(
                 "Мастер {MasterId} не найден", masterId);
@@ -88,11 +96,8 @@ public sealed class MasterService(
             return null;
         }
 
-        var result = appointmentRepository.GetAll()
-            .Where(a => a.MasterId == masterId)
-            .OrderBy(a => a.StartDateTime)
-            .Select(a => a.ToDto())
-            .ToList();
+        var appointments = await queries.ForMasterAsync(masterId, ct);
+        var result = appointments.Select(a => a.ToDto()).ToList();
 
         Logger.LogInformation(
             "У мастера {MasterId} найдено {Count} записей",
@@ -105,9 +110,11 @@ public sealed class MasterService(
     /// Возвращает клиентов указанного мастера без повторений.
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
-    public IReadOnlyList<ClientDto>? GetClients(int masterId)
+    /// <param name="ct">Токен отмены запроса.</param>
+    public async Task<IReadOnlyList<ClientDto>?> GetClientsAsync(
+        int masterId, CancellationToken ct)
     {
-        if (Repository.GetById(masterId) is null)
+        if (!await Repository.AnyAsync(e => e.Id == masterId, ct))
         {
             Logger.LogWarning(
                 "Мастер {MasterId} не найден", masterId);
@@ -115,15 +122,8 @@ public sealed class MasterService(
             return null;
         }
 
-        var clientIds = appointmentRepository.GetAll()
-            .Where(a => a.MasterId == masterId)
-            .Select(a => a.ClientId)
-            .ToHashSet();
-
-        var result = clientRepository.GetAll()
-            .Where(c => clientIds.Contains(c.Id))
-            .Select(c => c.ToDto())
-            .ToList();
+        var items = await queries.ClientsForMasterAsync(masterId, ct);
+        var result = items.Select(item => item.ToDto()).ToList();
 
         Logger.LogInformation(
             "У мастера {MasterId} найдено {Count} клиентов",
@@ -136,9 +136,10 @@ public sealed class MasterService(
     /// Проверяет наличие записей перед удалением мастера.
     /// </summary>
     /// <param name="id">Идентификатор мастера.</param>
-    protected override void ValidateDelete(int id)
+    /// <param name="ct">Токен отмены запроса.</param>
+    protected override async Task ValidateDeleteAsync(int id, CancellationToken ct)
     {
-        if (appointmentRepository.GetAll().Any(a => a.MasterId == id))
+        if (await appointmentRepository.AnyAsync(a => a.MasterId == id, ct))
         {
             throw new ValidationException(
                 "Нельзя удалить мастера, к которому имеются записи");

@@ -65,7 +65,7 @@ internal class EfRepository<T>(BeautySalonDbContext db)
     {
         Db.Set<T>().Add(entity);
 
-        await SaveAsync(ct);
+        await SaveEntityAsync(entity, ct);
 
         return entity;
     }
@@ -87,7 +87,7 @@ internal class EfRepository<T>(BeautySalonDbContext db)
 
         Db.Entry(current).CurrentValues.SetValues(entity);
 
-        await SaveAsync(ct);
+        await SaveEntityAsync(entity, ct);
 
         return true;
     }
@@ -115,14 +115,23 @@ internal class EfRepository<T>(BeautySalonDbContext db)
     }
 
     /// <summary>
+    /// Сохраняет создание или обновление сущности.
+    /// </summary>
+    /// <param name="entity">Сохраняемая сущность.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    protected virtual Task SaveEntityAsync(T entity, CancellationToken ct) =>
+        SaveAsync(ct);
+
+    /// <summary>
     /// Сохраняет изменения и сообщает о нарушении ограничений MySQL.
     /// </summary>
     /// <param name="ct">Токен отмены.</param>
-    protected async Task SaveAsync(CancellationToken ct)
+    /// <param name="acceptChanges">Подтвердить изменения сразу после сохранения.</param>
+    protected async Task SaveAsync(CancellationToken ct, bool acceptChanges = true)
     {
         try
         {
-            await Db.SaveChangesAsync(ct);
+            await Db.SaveChangesAsync(acceptChanges, ct);
         }
         catch (DbUpdateException ex) when (
             ex.InnerException is MySqlException
