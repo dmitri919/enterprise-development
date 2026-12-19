@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using BeautySalon.Domain.Exceptions;
 using BeautySalon.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,7 +53,7 @@ internal sealed class AppointmentRepository(BeautySalonDbContext db)
 
         if (overlaps)
         {
-            throw new ValidationException(
+            throw new ConflictException(
                 "Мастер уже занят в это время.");
         }
     }

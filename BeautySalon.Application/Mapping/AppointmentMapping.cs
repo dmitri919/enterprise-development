@@ -9,17 +9,21 @@ namespace BeautySalon.Application.Mapping;
 public static class AppointmentMapping
 {
     /// <summary>
-    /// Создает DTO на основе записи клиента.
+    /// Формирует ответ с данными о клиенте, мастере и услуге.
     /// </summary>
-    /// <param name="appointment">Запись клиента на услугу.</param>
-    public static AppointmentDto ToDto(this Appointment appointment) =>
-        new(
+    /// <param name="details">Запись со связанными данными.</param>
+    public static AppointmentDto ToDto(this AppointmentDetails details)
+    {
+        var appointment = details.Appointment;
+
+        return new AppointmentDto(
             appointment.Id,
-            appointment.ClientId,
-            appointment.MasterId,
-            appointment.ServiceId,
+            new PersonSummaryDto(appointment.ClientId, details.ClientName),
+            new PersonSummaryDto(appointment.MasterId, details.MasterName),
+            details.Service.ToDto(),
             appointment.StartDateTime,
             appointment.IsRegularClient);
+    }
 
     /// <summary>
     /// Создает запись клиента на основе данных запроса.

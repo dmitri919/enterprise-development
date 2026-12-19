@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using BeautySalon.Domain.Exceptions;
 using BeautySalon.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,7 +39,7 @@ internal sealed class CatalogRepository(BeautySalonDbContext db)
                 next.StartDateTime < a.StartDateTime.AddMinutes(minutes)), ct);
 
         if (overlaps)
-            throw new ValidationException(
+            throw new ConflictException(
                 "Увеличение длительности услуги приведет к пересечению записей.");
     }
 }

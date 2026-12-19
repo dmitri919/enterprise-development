@@ -134,7 +134,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     public async Task<bool> UpdateAsync(
         int id, TCreateUpdateDto dto, CancellationToken ct)
     {
-        if (!await Repository.AnyAsync(e => e.Id == id, ct))
+        if (!await Repository.ExistsAsync(id, ct))
         {
             Logger.LogWarning(
                 "{Entity} с идентификатором {Id} не найдена",

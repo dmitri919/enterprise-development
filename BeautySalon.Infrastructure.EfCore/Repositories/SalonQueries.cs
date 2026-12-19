@@ -14,31 +14,88 @@ internal sealed class SalonQueries(BeautySalonDbContext db) : ISalonQueries
     private IQueryable<Master> Masters => db.Masters.AsNoTracking().Include(m => m.Specializations);
 
     /// <summary>
+    /// Проверяет, есть ли записи у клиента.
+    /// </summary>
+    /// <param name="clientId">Идентификатор клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> HasClientAppointmentsAsync(int clientId, CancellationToken ct) =>
+        db.Appointments.AnyAsync(a => a.ClientId == clientId, ct);
+
+    /// <summary>
+    /// Проверяет, есть ли записи к мастеру.
+    /// </summary>
+    /// <param name="masterId">Идентификатор мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> HasMasterAppointmentsAsync(int masterId, CancellationToken ct) =>
+        db.Appointments.AnyAsync(a => a.MasterId == masterId, ct);
+
+    /// <summary>
+    /// Проверяет, есть ли записи на услугу.
+    /// </summary>
+    /// <param name="serviceId">Идентификатор услуги.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> HasServiceAppointmentsAsync(int serviceId, CancellationToken ct) =>
+        db.Appointments.AnyAsync(a => a.ServiceId == serviceId, ct);
+
+    /// <summary>
+    /// Проверяет, принадлежит ли номер паспорта другому мастеру.
+    /// </summary>
+    /// <param name="passportNumber">Серия и номер паспорта.</param>
+    /// <param name="exceptMasterId">Текущий мастер при изменении или null при создании.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> IsPassportTakenAsync(
+        string passportNumber, int? exceptMasterId, CancellationToken ct) =>
+        db.Masters.AnyAsync(m =>
+            m.PassportNumber == passportNumber && m.Id != exceptMasterId, ct);
+
+    private IQueryable<AppointmentDetails> WithDetails(IQueryable<Appointment> appointments) =>
+        from a in appointments.AsNoTracking()
+        join client in db.Clients on a.ClientId equals client.Id
+        join master in db.Masters on a.MasterId equals master.Id
+        join service in db.Services on a.ServiceId equals service.Id
+        select new AppointmentDetails(a, client.FullName, master.FullName, service);
+
+    /// <summary>
+    /// Возвращает записи салона по возрастанию идентификатора.
+    /// </summary>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<List<AppointmentDetails>> GetAppointmentsAsync(CancellationToken ct) =>
+        WithDetails(db.Appointments.OrderBy(a => a.Id)).ToListAsync(ct);
+
+    /// <summary>
+    /// Находит запись с данными клиента, мастера и услуги.
+    /// </summary>
+    /// <param name="id">Идентификатор записи.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<AppointmentDetails?> GetAppointmentAsync(int id, CancellationToken ct) =>
+        WithDetails(db.Appointments.Where(a => a.Id == id)).SingleOrDefaultAsync(ct);
+
+    /// <summary>
     /// Возвращает записи клиента.
     /// </summary>
     /// <param name="clientId">Идентификатор клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<Appointment>> ForClientAsync(int clientId, CancellationToken ct) =>
-        db.Appointments.AsNoTracking().Where(a => a.ClientId == clientId)
-            .OrderBy(a => a.StartDateTime).ToListAsync(ct);
+    public Task<List<AppointmentDetails>> ForClientAsync(int clientId, CancellationToken ct) =>
+        WithDetails(db.Appointments.Where(a => a.ClientId == clientId)
+            .OrderBy(a => a.StartDateTime).ThenBy(a => a.Id)).ToListAsync(ct);
 
     /// <summary>
     /// Возвращает записи мастера.
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<Appointment>> ForMasterAsync(int masterId, CancellationToken ct) =>
-        db.Appointments.AsNoTracking().Where(a => a.MasterId == masterId)
-            .OrderBy(a => a.StartDateTime).ToListAsync(ct);
+    public Task<List<AppointmentDetails>> ForMasterAsync(int masterId, CancellationToken ct) =>
+        WithDetails(db.Appointments.Where(a => a.MasterId == masterId)
+            .OrderBy(a => a.StartDateTime).ThenBy(a => a.Id)).ToListAsync(ct);
 
     /// <summary>
     /// Возвращает записи на услугу.
     /// </summary>
     /// <param name="serviceId">Идентификатор услуги.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<Appointment>> ForServiceAsync(int serviceId, CancellationToken ct) =>
-        db.Appointments.AsNoTracking().Where(a => a.ServiceId == serviceId)
-            .OrderBy(a => a.StartDateTime).ToListAsync(ct);
+    public Task<List<AppointmentDetails>> ForServiceAsync(int serviceId, CancellationToken ct) =>
+        WithDetails(db.Appointments.Where(a => a.ServiceId == serviceId)
+            .OrderBy(a => a.StartDateTime).ThenBy(a => a.Id)).ToListAsync(ct);
 
     /// <summary>
     /// Находит мастеров клиента.

@@ -1,6 +1,4 @@
-﻿using System.Linq.Expressions;
-
-namespace BeautySalon.Domain.Interfaces;
+﻿namespace BeautySalon.Domain.Interfaces;
 
 /// <summary>
 /// Выполняет асинхронные операции с сущностями салона.
@@ -23,13 +21,11 @@ public interface IAsyncRepository<T> where T : class, IEntity
     public Task<T?> GetByIdAsync(int id, CancellationToken ct);
 
     /// <summary>
-    /// Проверяет, есть ли сущность, удовлетворяющая условию.
+    /// Проверяет существование сущности по идентификатору.
     /// </summary>
-    /// <param name="predicate">Условие поиска.</param>
-    /// <param name="ct">Токен отмены.</param>
-    public Task<bool> AnyAsync(
-        Expression<Func<T, bool>> predicate,
-        CancellationToken ct);
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> ExistsAsync(int id, CancellationToken ct);
 
     /// <summary>
     /// Сохраняет новую сущность.

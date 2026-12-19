@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using BeautySalon.Application;
+using BeautySalon.Domain.Exceptions;
 using BeautySalon.Infrastructure.EfCore;
 using BeautySalon.ServiceDefaults;
 using Scalar.AspNetCore;
@@ -27,7 +29,15 @@ builder.Services.ConfigureHttpJsonOptions(options =>
         new JsonStringEnumConverter()));
 
 builder.Services.AddOpenApi();
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        var error = context.HttpContext.Features.Get<IExceptionHandlerFeature>()?.Error;
+        if (error is ConflictException conflict)
+            context.ProblemDetails.Detail = conflict.Message;
+    };
+});
 
 var app = builder.Build();
 
@@ -43,9 +53,12 @@ app.MapDefaultEndpoints();
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
-    StatusCodeSelector = exception => exception is ValidationException
-        ? StatusCodes.Status400BadRequest
-        : StatusCodes.Status500InternalServerError
+    StatusCodeSelector = exception => exception switch
+    {
+        ValidationException => StatusCodes.Status400BadRequest,
+        ConflictException => StatusCodes.Status409Conflict,
+        _ => StatusCodes.Status500InternalServerError
+    }
 });
 
 if (app.Environment.IsDevelopment())

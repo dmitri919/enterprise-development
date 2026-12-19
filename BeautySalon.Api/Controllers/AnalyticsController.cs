@@ -1,4 +1,5 @@
-﻿using BeautySalon.Contracts.Analytics;
+﻿using System.ComponentModel.DataAnnotations;
+using BeautySalon.Contracts.Analytics;
 using BeautySalon.Contracts.Dtos;
 using BeautySalon.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -45,14 +46,14 @@ public class AnalyticsController(
     /// Дата посещения. По умолчанию используется текущая дата.
     /// </param>
     /// <param name="ct">Токен отмены запроса.</param>
-    [HttpGet("masters/{masterId:int}/free-slots")]
+    [HttpGet("masters/{masterId}/free-slots")]
     [ProducesResponseType(
         typeof(IReadOnlyList<FreeSlotDto>),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<IReadOnlyList<FreeSlotDto>>> GetFreeSlots(
-        int masterId,
+        [FromRoute, Range(1, int.MaxValue)] int masterId,
         [FromQuery] DateOnly? date,
         CancellationToken ct)
     {

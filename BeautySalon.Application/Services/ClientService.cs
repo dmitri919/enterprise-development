@@ -2,6 +2,7 @@
 using BeautySalon.Application.Mapping;
 using BeautySalon.Contracts.Dtos;
 using BeautySalon.Contracts.Interfaces;
+using BeautySalon.Domain.Exceptions;
 using BeautySalon.Domain.Interfaces;
 using BeautySalon.Domain.Models;
 using Microsoft.Extensions.Logging;
@@ -12,13 +13,11 @@ namespace BeautySalon.Application.Services;
 /// Управляет данными клиентов салона.
 /// </summary>
 /// <param name="repository">Репозиторий клиентов.</param>
-/// <param name="appointmentRepository">Репозиторий записей.</param>
 /// <param name="queries">Запросы по связям между сущностями.</param>
 /// <param name="logger">Журнал операций.</param>
 /// <param name="timeProvider">Источник текущей даты и времени.</param>
 public sealed class ClientService(
     IAsyncRepository<Client> repository,
-    IAsyncRepository<Appointment> appointmentRepository,
     ISalonQueries queries,
     ILogger<ClientService> logger,
     TimeProvider timeProvider)
@@ -64,7 +63,7 @@ public sealed class ClientService(
     public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(
         int clientId, CancellationToken ct)
     {
-        if (!await Repository.AnyAsync(e => e.Id == clientId, ct))
+        if (!await Repository.ExistsAsync(clientId, ct))
         {
             Logger.LogWarning(
                 "Клиент {ClientId} не найден", clientId);
@@ -90,7 +89,7 @@ public sealed class ClientService(
     public async Task<IReadOnlyList<MasterDto>?> GetMastersAsync(
         int clientId, CancellationToken ct)
     {
-        if (!await Repository.AnyAsync(e => e.Id == clientId, ct))
+        if (!await Repository.ExistsAsync(clientId, ct))
         {
             Logger.LogWarning(
                 "Клиент {ClientId} не найден", clientId);
@@ -115,9 +114,9 @@ public sealed class ClientService(
     /// <param name="ct">Токен отмены запроса.</param>
     protected override async Task ValidateDeleteAsync(int id, CancellationToken ct)
     {
-        if (await appointmentRepository.AnyAsync(a => a.ClientId == id, ct))
+        if (await queries.HasClientAppointmentsAsync(id, ct))
         {
-            throw new ValidationException(
+            throw new ConflictException(
                 "Нельзя удалить клиента, у которого имеются записи");
         }
     }

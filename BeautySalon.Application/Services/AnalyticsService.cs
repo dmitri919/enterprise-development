@@ -52,7 +52,7 @@ public sealed class AnalyticsService(
         if (date.Year < 1000)
             throw new ValidationException("Недопустимая дата посещения");
 
-        if (!await masters.AnyAsync(m => m.Id == masterId, ct))
+        if (!await masters.ExistsAsync(masterId, ct))
             return null;
 
         var intervals = await queries.FreeSlotsAsync(masterId, date, ct);

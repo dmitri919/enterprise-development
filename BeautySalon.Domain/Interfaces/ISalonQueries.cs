@@ -9,11 +9,54 @@ namespace BeautySalon.Domain.Interfaces;
 public interface ISalonQueries
 {
     /// <summary>
+    /// Проверяет, есть ли записи у клиента.
+    /// </summary>
+    /// <param name="clientId">Идентификатор клиента.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> HasClientAppointmentsAsync(int clientId, CancellationToken ct);
+
+    /// <summary>
+    /// Проверяет, есть ли записи к мастеру.
+    /// </summary>
+    /// <param name="masterId">Идентификатор мастера.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> HasMasterAppointmentsAsync(int masterId, CancellationToken ct);
+
+    /// <summary>
+    /// Проверяет, есть ли записи на услугу.
+    /// </summary>
+    /// <param name="serviceId">Идентификатор услуги.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> HasServiceAppointmentsAsync(int serviceId, CancellationToken ct);
+
+    /// <summary>
+    /// Проверяет, принадлежит ли номер паспорта другому мастеру.
+    /// </summary>
+    /// <param name="passportNumber">Серия и номер паспорта.</param>
+    /// <param name="exceptMasterId">Текущий мастер при изменении или null при создании.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> IsPassportTakenAsync(
+        string passportNumber, int? exceptMasterId, CancellationToken ct);
+
+    /// <summary>
+    /// Возвращает записи салона по возрастанию идентификатора.
+    /// </summary>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<List<AppointmentDetails>> GetAppointmentsAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Находит запись с данными клиента, мастера и услуги.
+    /// </summary>
+    /// <param name="id">Идентификатор записи.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<AppointmentDetails?> GetAppointmentAsync(int id, CancellationToken ct);
+
+    /// <summary>
     /// Возвращает записи клиента.
     /// </summary>
     /// <param name="clientId">Идентификатор клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<Appointment>> ForClientAsync(
+    public Task<List<AppointmentDetails>> ForClientAsync(
         int clientId, CancellationToken ct);
 
     /// <summary>
@@ -21,7 +64,7 @@ public interface ISalonQueries
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<Appointment>> ForMasterAsync(
+    public Task<List<AppointmentDetails>> ForMasterAsync(
         int masterId, CancellationToken ct);
 
     /// <summary>
@@ -29,7 +72,7 @@ public interface ISalonQueries
     /// </summary>
     /// <param name="serviceId">Идентификатор услуги.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<Appointment>> ForServiceAsync(
+    public Task<List<AppointmentDetails>> ForServiceAsync(
         int serviceId, CancellationToken ct);
 
     /// <summary>

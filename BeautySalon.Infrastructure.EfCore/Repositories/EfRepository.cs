@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.Linq.Expressions;
+using BeautySalon.Domain.Exceptions;
 using BeautySalon.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
@@ -45,14 +45,12 @@ internal class EfRepository<T>(BeautySalonDbContext db)
             .SingleOrDefaultAsync(e => e.Id == id, ct);
 
     /// <summary>
-    /// Проверяет наличие подходящей строки в базе данных.
+    /// Проверяет существование сущности по идентификатору.
     /// </summary>
-    /// <param name="predicate">Условие поиска.</param>
-    /// <param name="ct">Токен отмены.</param>
-    public Task<bool> AnyAsync(
-        Expression<Func<T, bool>> predicate,
-        CancellationToken ct) =>
-        Db.Set<T>().AnyAsync(predicate, ct);
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены запроса.</param>
+    public Task<bool> ExistsAsync(int id, CancellationToken ct) =>
+        Db.Set<T>().AnyAsync(entity => entity.Id == id, ct);
 
     /// <summary>
     /// Добавляет сущность и возвращает ее с идентификатором из MySQL.
@@ -139,8 +137,8 @@ internal class EfRepository<T>(BeautySalonDbContext db)
                 ErrorCode: MySqlErrorCode.DuplicateKeyEntry
             })
         {
-            throw new ValidationException(
-                "Нарушено ограничение уникальности.", ex);
+            throw new ConflictException(
+                "Запись с таким уникальным значением уже существует.", ex);
         }
         catch (DbUpdateException ex) when (
             ex.InnerException is MySqlException
@@ -148,8 +146,8 @@ internal class EfRepository<T>(BeautySalonDbContext db)
                 ErrorCode: MySqlErrorCode.RowIsReferenced2
             })
         {
-            throw new ValidationException(
-                "Существуют связанные записи.", ex);
+            throw new ConflictException(
+                "Удаление невозможно, пока существуют связанные записи.", ex);
         }
         catch (DbUpdateException ex) when (
             ex.InnerException is MySqlException

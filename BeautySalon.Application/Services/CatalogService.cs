@@ -2,6 +2,7 @@
 using BeautySalon.Application.Mapping;
 using BeautySalon.Contracts.Dtos;
 using BeautySalon.Contracts.Interfaces;
+using BeautySalon.Domain.Exceptions;
 using BeautySalon.Domain.Interfaces;
 using BeautySalon.Domain.Models;
 using Microsoft.Extensions.Logging;
@@ -12,12 +13,10 @@ namespace BeautySalon.Application.Services;
 /// Управляет справочником услуг салона.
 /// </summary>
 /// <param name="repository">Репозиторий услуг.</param>
-/// <param name="appointmentRepository">Репозиторий записей.</param>
 /// <param name="queries">Запросы по связям между сущностями.</param>
 /// <param name="logger">Журнал операций.</param>
 public sealed class CatalogService(
     IAsyncRepository<Service> repository,
-    IAsyncRepository<Appointment> appointmentRepository,
     ISalonQueries queries,
     ILogger<CatalogService> logger)
     : CrudServiceBase<Service, ServiceDto, CreateUpdateServiceDto>(
@@ -55,7 +54,7 @@ public sealed class CatalogService(
     public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(
         int serviceId, CancellationToken ct)
     {
-        if (!await Repository.AnyAsync(e => e.Id == serviceId, ct))
+        if (!await Repository.ExistsAsync(serviceId, ct))
         {
             Logger.LogWarning(
                 "Услуга {ServiceId} не найдена", serviceId);
@@ -80,9 +79,9 @@ public sealed class CatalogService(
     /// <param name="ct">Токен отмены запроса.</param>
     protected override async Task ValidateDeleteAsync(int id, CancellationToken ct)
     {
-        if (await appointmentRepository.AnyAsync(a => a.ServiceId == id, ct))
+        if (await queries.HasServiceAppointmentsAsync(id, ct))
         {
-            throw new ValidationException(
+            throw new ConflictException(
                 "Нельзя удалить услугу, на которую существуют записи");
         }
     }

@@ -2,6 +2,7 @@
 using BeautySalon.Application.Mapping;
 using BeautySalon.Contracts.Dtos;
 using BeautySalon.Contracts.Interfaces;
+using BeautySalon.Domain.Exceptions;
 using BeautySalon.Domain.Interfaces;
 using BeautySalon.Domain.Models;
 using Microsoft.Extensions.Logging;
@@ -12,13 +13,11 @@ namespace BeautySalon.Application.Services;
 /// Управляет данными мастеров салона.
 /// </summary>
 /// <param name="repository">Репозиторий мастеров.</param>
-/// <param name="appointmentRepository">Репозиторий записей.</param>
 /// <param name="queries">Запросы по связям между сущностями.</param>
 /// <param name="logger">Журнал операций.</param>
 /// <param name="timeProvider">Источник текущей даты и времени.</param>
 public sealed class MasterService(
     IAsyncRepository<Master> repository,
-    IAsyncRepository<Appointment> appointmentRepository,
     ISalonQueries queries,
     ILogger<MasterService> logger,
     TimeProvider timeProvider)
@@ -72,10 +71,9 @@ public sealed class MasterService(
     protected override async Task ValidateReferencesAsync(
         CreateUpdateMasterDto dto, int? updatingId, CancellationToken ct)
     {
-        if (await Repository.AnyAsync(
-                m => m.Id != updatingId && m.PassportNumber == dto.PassportNumber, ct))
+        if (await queries.IsPassportTakenAsync(dto.PassportNumber, updatingId, ct))
         {
-            throw new ValidationException(
+            throw new ConflictException(
                 "Мастер с таким номером паспорта уже существует");
         }
     }
@@ -88,7 +86,7 @@ public sealed class MasterService(
     public async Task<IReadOnlyList<AppointmentDto>?> GetAppointmentsAsync(
         int masterId, CancellationToken ct)
     {
-        if (!await Repository.AnyAsync(e => e.Id == masterId, ct))
+        if (!await Repository.ExistsAsync(masterId, ct))
         {
             Logger.LogWarning(
                 "Мастер {MasterId} не найден", masterId);
@@ -114,7 +112,7 @@ public sealed class MasterService(
     public async Task<IReadOnlyList<ClientDto>?> GetClientsAsync(
         int masterId, CancellationToken ct)
     {
-        if (!await Repository.AnyAsync(e => e.Id == masterId, ct))
+        if (!await Repository.ExistsAsync(masterId, ct))
         {
             Logger.LogWarning(
                 "Мастер {MasterId} не найден", masterId);
@@ -139,9 +137,9 @@ public sealed class MasterService(
     /// <param name="ct">Токен отмены запроса.</param>
     protected override async Task ValidateDeleteAsync(int id, CancellationToken ct)
     {
-        if (await appointmentRepository.AnyAsync(a => a.MasterId == id, ct))
+        if (await queries.HasMasterAppointmentsAsync(id, ct))
         {
-            throw new ValidationException(
+            throw new ConflictException(
                 "Нельзя удалить мастера, к которому имеются записи");
         }
     }

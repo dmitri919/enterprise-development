@@ -1,4 +1,5 @@
-﻿using BeautySalon.Contracts.Dtos;
+﻿using System.ComponentModel.DataAnnotations;
+using BeautySalon.Contracts.Dtos;
 using BeautySalon.Contracts.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,12 +38,15 @@ public class ClientsController(
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id}")]
     [ProducesResponseType(
         typeof(ClientDto),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ClientDto>> GetById(int id, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ClientDto>> GetById(
+        [FromRoute, Range(1, int.MaxValue)] int id,
+        CancellationToken ct)
     {
         logger.LogInformation("GET api/clients/{Id}", id);
 
@@ -82,13 +86,13 @@ public class ClientsController(
     /// <param name="id">Идентификатор клиента.</param>
     /// <param name="dto">Измененные данные клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
     public async Task<IActionResult> Update(
-        int id,
+        [FromRoute, Range(1, int.MaxValue)] int id,
         CreateUpdateClientDto dto,
         CancellationToken ct)
     {
@@ -104,11 +108,14 @@ public class ClientsController(
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(
+        [FromRoute, Range(1, int.MaxValue)] int id,
+        CancellationToken ct)
     {
         logger.LogInformation("DELETE api/clients/{Id}", id);
 
@@ -122,13 +129,14 @@ public class ClientsController(
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    [HttpGet("{id:int}/appointments")]
+    [HttpGet("{id}/appointments")]
     [ProducesResponseType(
         typeof(IReadOnlyList<AppointmentDto>),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<IReadOnlyList<AppointmentDto>>> GetAppointments(
-        int id,
+        [FromRoute, Range(1, int.MaxValue)] int id,
         CancellationToken ct)
     {
         logger.LogInformation(
@@ -144,13 +152,14 @@ public class ClientsController(
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    [HttpGet("{id:int}/masters")]
+    [HttpGet("{id}/masters")]
     [ProducesResponseType(
         typeof(IReadOnlyList<MasterDto>),
         StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<IReadOnlyList<MasterDto>>> GetMasters(
-        int id,
+        [FromRoute, Range(1, int.MaxValue)] int id,
         CancellationToken ct)
     {
         logger.LogInformation(

@@ -22,6 +22,11 @@ internal abstract class ScheduleRepository<T>(BeautySalonDbContext db)
     /// <summary>
     /// Сохраняет изменения после проверки связанных записей.
     /// </summary>
+    /// <remarks>
+    /// Между проверкой и сохранением другой запрос может занять тот же интервал
+    /// или увеличить длительность услуги. Serializable защищает эту проверку
+    /// даже при отсутствии записей в выбранном интервале.
+    /// </remarks>
     /// <param name="entity">Сохраняемая сущность.</param>
     /// <param name="ct">Токен отмены запроса.</param>
     protected override Task SaveEntityAsync(T entity, CancellationToken ct) =>
