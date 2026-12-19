@@ -6,9 +6,22 @@ var mysql = builder.AddMySql("mysql")
 
 var database = mysql.AddDatabase("beautysalon");
 
+var nats = builder.AddNats("nats")
+    .WithJetStream()
+    .WithDataVolume("beautysalon-nats-data");
+
+var stream = builder.AddParameter("AppointmentStream");
+var subject = builder.AddParameter("AppointmentSubject");
+var consumer = builder.AddParameter("AppointmentConsumer");
+
 builder.AddProject<Projects.BeautySalon_Api>("beautysalon-api")
     .WithReference(database)
+    .WithReference(nats)
+    .WithEnvironment("Nats__Stream", stream)
+    .WithEnvironment("Nats__Subject", subject)
+    .WithEnvironment("Nats__Consumer", consumer)
     .WaitFor(database)
+    .WaitFor(nats)
     .WithHttpHealthCheck("/health");
 
 builder.Build().Run();
