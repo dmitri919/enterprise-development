@@ -17,6 +17,7 @@ builder.AddMySqlDbContext<BeautySalonDbContext>(
 
 builder.Services.AddApplication();
 builder.Services.AddInMemoryInfrastructure();
+builder.Services.AddEfCoreInfrastructure();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>

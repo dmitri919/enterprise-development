@@ -1,0 +1,155 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
+using BeautySalon.Domain.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
+
+namespace BeautySalon.Infrastructure.EfCore.Repositories;
+
+/// <summary>
+/// Выполняет операции с сущностями через EF Core.
+/// </summary>
+/// <typeparam name="T">Тип сущности.</typeparam>
+/// <param name="db">Контекст базы данных салона.</param>
+internal class EfRepository<T>(BeautySalonDbContext db)
+    : IAsyncRepository<T>
+    where T : class, IEntity
+{
+    /// <summary>
+    /// Контекст текущего запроса.
+    /// </summary>
+    protected BeautySalonDbContext Db { get; } = db;
+
+    /// <summary>
+    /// Запрос с необходимыми для сущности связями.
+    /// </summary>
+    protected virtual IQueryable<T> Query => Db.Set<T>();
+
+    /// <summary>
+    /// Возвращает все сущности без отслеживания изменений.
+    /// </summary>
+    /// <param name="ct">Токен отмены.</param>
+    public async Task<IReadOnlyList<T>> GetAllAsync(
+        CancellationToken ct) =>
+        await Query.AsNoTracking()
+            .OrderBy(e => e.Id)
+            .ToListAsync(ct);
+
+    /// <summary>
+    /// Находит сущность по идентификатору без отслеживания изменений.
+    /// </summary>
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены.</param>
+    public Task<T?> GetByIdAsync(int id, CancellationToken ct) =>
+        Query.AsNoTracking()
+            .SingleOrDefaultAsync(e => e.Id == id, ct);
+
+    /// <summary>
+    /// Проверяет наличие подходящей строки в базе данных.
+    /// </summary>
+    /// <param name="predicate">Условие поиска.</param>
+    /// <param name="ct">Токен отмены.</param>
+    public Task<bool> AnyAsync(
+        Expression<Func<T, bool>> predicate,
+        CancellationToken ct) =>
+        Db.Set<T>().AnyAsync(predicate, ct);
+
+    /// <summary>
+    /// Добавляет сущность и возвращает её с идентификатором из MySQL.
+    /// </summary>
+    /// <param name="entity">Добавляемая сущность.</param>
+    /// <param name="ct">Токен отмены.</param>
+    public virtual async Task<T> AddAsync(
+        T entity,
+        CancellationToken ct)
+    {
+        Db.Set<T>().Add(entity);
+
+        await SaveAsync(ct);
+
+        return entity;
+    }
+
+    /// <summary>
+    /// Обновляет поля найденной сущности.
+    /// </summary>
+    /// <param name="entity">Новые данные сущности.</param>
+    /// <param name="ct">Токен отмены.</param>
+    public virtual async Task<bool> UpdateAsync(
+        T entity,
+        CancellationToken ct)
+    {
+        var current = await Db.Set<T>()
+            .FindAsync([entity.Id], ct);
+
+        if (current is null)
+            return false;
+
+        Db.Entry(current).CurrentValues.SetValues(entity);
+
+        await SaveAsync(ct);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Удаляет сущность, если она существует.
+    /// </summary>
+    /// <param name="id">Идентификатор сущности.</param>
+    /// <param name="ct">Токен отмены.</param>
+    public async Task<bool> DeleteAsync(
+        int id,
+        CancellationToken ct)
+    {
+        var current = await Db.Set<T>()
+            .FindAsync([id], ct);
+
+        if (current is null)
+            return false;
+
+        Db.Set<T>().Remove(current);
+
+        await SaveAsync(ct);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Сохраняет изменения и сообщает о нарушении ограничений MySQL.
+    /// </summary>
+    /// <param name="ct">Токен отмены.</param>
+    protected async Task SaveAsync(CancellationToken ct)
+    {
+        try
+        {
+            await Db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is MySqlException
+            {
+                ErrorCode: MySqlErrorCode.DuplicateKeyEntry
+            })
+        {
+            throw new ValidationException(
+                "Нарушено ограничение уникальности.", ex);
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is MySqlException
+            {
+                ErrorCode: MySqlErrorCode.RowIsReferenced2
+            })
+        {
+            throw new ValidationException(
+                "Существуют связанные записи.", ex);
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is MySqlException
+            {
+                ErrorCode: MySqlErrorCode.NoReferencedRow2
+            })
+        {
+            throw new ValidationException(
+                "Связанная сущность не найдена.", ex);
+        }
+    }
+}
