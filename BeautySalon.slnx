@@ -13,4 +13,5 @@
   <Project Path="BeautySalon.Tests/BeautySalon.Tests.csproj">
     <BuildDependency Project="BeautySalon.Enums/BeautySalon.Enums.csproj" />
   </Project>
+  <Project Path="BeautySalon.Generator/BeautySalon.Generator.csproj" />
 </Solution>

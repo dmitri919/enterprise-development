@@ -11,14 +11,19 @@ using OpenTelemetry.Trace;
 
 namespace BeautySalon.ServiceDefaults;
 
-// Adds common Aspire services: service discovery, resilience, health checks, and OpenTelemetry.
-// This project should be referenced by each service project in your solution.
-// To learn more about using this project, see https://aka.ms/aspire/service-defaults
+/// <summary>
+/// Общие настройки мониторинга и обнаружения сервисов Aspire.
+/// </summary>
 public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
 
+    /// <summary>
+    /// Подключает телеметрию, проверку доступности и обнаружение сервисов.
+    /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.ConfigureOpenTelemetry();
@@ -45,6 +50,11 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>
+    /// Настраивает журналы, метрики и трассировку запросов.
+    /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.Logging.AddOpenTelemetry(logging =>
@@ -98,6 +108,11 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>
+    /// Регистрирует проверку работоспособности процесса.
+    /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
     public static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.Services.AddHealthChecks()
@@ -107,6 +122,10 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>
+    /// Добавляет маршруты проверки доступности в среде разработки.
+    /// </summary>
+    /// <param name="app">Веб-приложение.</param>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
         // Adding health checks endpoints to applications in non-development environments has security implications.
