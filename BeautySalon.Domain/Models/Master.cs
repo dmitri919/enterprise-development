@@ -6,26 +6,26 @@
 public class Master : Person
 {
     /// <summary>
-    /// Номер паспорта мастера
+    /// Номер паспорта мастера.
     /// </summary>
     public required string PassportNumber { get; set; }
 
     /// <summary>
-    /// Специализации мастера
+    /// Специализации мастера.
     /// </summary>
-    public HashSet<string> Specializations { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<Specialization> Specializations { get; set; } = [];
 
     /// <summary>
-    /// Стаж работы в годах
+    /// Стаж работы в годах.
     /// </summary>
     public required int ExperienceYears { get; set; }
 
     /// <summary>
-    /// Строковое представление
+    /// Строковое представление мастера.
     /// </summary>
     public override string ToString() =>
         $"Master: {base.ToString()}, " +
         $"Passport: {PassportNumber}, " +
-        $"Specializations: {string.Join(", ", Specializations)}, " +
+        $"Specializations: {string.Join(", ", Specializations.Select(s => s.Name))}, " +
         $"Experience: {ExperienceYears} years";
 }

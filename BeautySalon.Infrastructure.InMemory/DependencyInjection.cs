@@ -25,13 +25,16 @@ public static class DependencyInjection
             new InMemoryRepository<Client>(DataSeed.Clients));
 
         services.AddSingleton<IRepository<Master>>(_ =>
-            new InMemoryRepository<Master>(DataSeed.Masters));
+            new InMemoryMasterRepository(
+                DataSeed.Masters,
+                DataSeed.Specializations));
 
         services.AddSingleton<IRepository<Service>>(_ =>
             new InMemoryRepository<Service>(DataSeed.Services));
 
         services.AddSingleton<IRepository<Appointment>>(_ =>
-            new InMemoryRepository<Appointment>(DataSeed.Appointments));
+            new InMemoryRepository<Appointment>(
+                DataSeed.Appointments));
 
         return services;
     }

@@ -20,12 +20,15 @@ public static class MasterMapping
             master.BirthDate,
             master.PhoneNumber,
             master.PassportNumber,
-            master.Specializations.ToList(),
+            master.Specializations
+                .Select(s => s.Name)
+                .ToList(),
             master.ExperienceYears);
 
     /// <summary>
     /// Создаёт мастера на основе данных запроса.
-    /// Повторяющиеся специализации исключаются без учёта регистра.
+    /// Повторяющиеся специализации исключаются
+    /// без учёта регистра.
     /// </summary>
     /// <param name="dto">Данные мастера.</param>
     public static Master ToEntity(this CreateUpdateMasterDto dto) =>
@@ -37,9 +40,14 @@ public static class MasterMapping
             BirthDate = dto.BirthDate,
             PhoneNumber = dto.PhoneNumber,
             PassportNumber = dto.PassportNumber,
-            Specializations = new HashSet<string>(
-                dto.Specializations,
-                StringComparer.OrdinalIgnoreCase),
+            Specializations = dto.Specializations
+                .Select(name => name.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(name => new Specialization
+                {
+                    Name = name
+                })
+                .ToList(),
             ExperienceYears = dto.ExperienceYears
         };
 }

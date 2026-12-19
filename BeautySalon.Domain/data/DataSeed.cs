@@ -123,6 +123,26 @@ public static class DataSeed
     };
 
     /// <summary>
+    /// Общий справочник специализаций мастеров.
+    /// </summary>
+    public static IReadOnlyList<Specialization> Specializations { get; } =
+    [
+        new() { Id = 1, Name = "Мастер маникюра" },
+        new() { Id = 2, Name = "Педикюр" },
+        new() { Id = 3, Name = "Парикмахер" },
+        new() { Id = 4, Name = "Косметолог" },
+        new() { Id = 5, Name = "Уход за лицом" },
+        new() { Id = 6, Name = "Барбер" },
+        new() { Id = 7, Name = "Визажист" },
+        new() { Id = 8, Name = "Массажист" },
+        new() { Id = 9, Name = "СПА-специалист" },
+        new() { Id = 10, Name = "Ногтевой сервис" },
+        new() { Id = 11, Name = "Окрашивание волос" },
+        new() { Id = 12, Name = "Эпиляция" },
+        new() { Id = 13, Name = "Уход за телом" }
+    ];
+
+    /// <summary>
     /// Список мастеров.
     /// </summary>
     public static List<Master> Masters { get; } = new()
@@ -136,7 +156,7 @@ public static class DataSeed
             PhoneNumber = "+79992220001",
             PassportNumber = "1234 567890",
             ExperienceYears = 8,
-            Specializations = { "Мастер маникюра", "Педикюр" }
+            Specializations = [Specializations[0], Specializations[1]]
         },
         new Master
         {
@@ -147,7 +167,7 @@ public static class DataSeed
             PhoneNumber = "+79992220002",
             PassportNumber = "1234 567891",
             ExperienceYears = 3,
-            Specializations = { "Парикмахер" }
+            Specializations = [Specializations[2]]
         },
         new Master
         {
@@ -158,7 +178,7 @@ public static class DataSeed
             PhoneNumber = "+79992220003",
             PassportNumber = "1234 567892",
             ExperienceYears = 12,
-            Specializations = { "Косметолог", "Уход за лицом" }
+            Specializations = [Specializations[3], Specializations[4]]
         },
         new Master
         {
@@ -169,7 +189,7 @@ public static class DataSeed
             PhoneNumber = "+79992220004",
             PassportNumber = "1234 567893",
             ExperienceYears = 5,
-            Specializations = { "Парикмахер", "Барбер" }
+            Specializations = [Specializations[2], Specializations[5]]
         },
         new Master
         {
@@ -180,7 +200,7 @@ public static class DataSeed
             PhoneNumber = "+79992220005",
             PassportNumber = "1234 567894",
             ExperienceYears = 1,
-            Specializations = { "Визажист" }
+            Specializations = [Specializations[6]]
         },
         new Master
         {
@@ -191,7 +211,7 @@ public static class DataSeed
             PhoneNumber = "+79992220006",
             PassportNumber = "1234 567895",
             ExperienceYears = 7,
-            Specializations = { "Массажист", "СПА-специалист" }
+            Specializations = [Specializations[7], Specializations[8]]
         },
         new Master
         {
@@ -202,7 +222,7 @@ public static class DataSeed
             PhoneNumber = "+79992220007",
             PassportNumber = "1234 567896",
             ExperienceYears = 2,
-            Specializations = { "Ногтевой сервис" }
+            Specializations = [Specializations[9]]
         },
         new Master
         {
@@ -213,7 +233,7 @@ public static class DataSeed
             PhoneNumber = "+79992220008",
             PassportNumber = "1234 567897",
             ExperienceYears = 10,
-            Specializations = { "Парикмахер", "Окрашивание волос" }
+            Specializations = [Specializations[2], Specializations[10]]
         },
         new Master
         {
@@ -224,7 +244,7 @@ public static class DataSeed
             PhoneNumber = "+79992220009",
             PassportNumber = "1234 567898",
             ExperienceYears = 4,
-            Specializations = { "Эпиляция", "Уход за телом" }
+            Specializations = [Specializations[11], Specializations[12]]
         },
         new Master
         {
@@ -235,7 +255,7 @@ public static class DataSeed
             PhoneNumber = "+79992220010",
             PassportNumber = "1234 567899",
             ExperienceYears = 6,
-            Specializations = { "Массажист", "СПА-специалист" }
+            Specializations = [Specializations[7], Specializations[8]]
         }
     };
 
