@@ -7,7 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include=".config\dotnet-tools.json" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BeautySalon.Domain\BeautySalon.Domain.csproj" />
   </ItemGroup>
 
 </Project>
