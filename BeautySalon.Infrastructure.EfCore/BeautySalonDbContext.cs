@@ -1,4 +1,5 @@
-﻿using BeautySalon.Domain.Models;
+﻿using BeautySalon.Domain.Data;
+using BeautySalon.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -85,7 +86,17 @@ public sealed class BeautySalonDbContext(
                         .WithMany()
                         .HasForeignKey("master_id")
                         .OnDelete(DeleteBehavior.Cascade),
-                    join => join.HasKey("master_id", "specialization_id"));
+                    join =>
+                    {
+                        join.HasKey("master_id", "specialization_id");
+
+                        join.HasData(DataSeed.Masters.SelectMany(m =>
+                            m.Specializations.Select(s => new
+                            {
+                                master_id = m.Id,
+                                specialization_id = s.Id
+                            })));
+                    });
         });
 
         modelBuilder.Entity<Specialization>(entity =>
@@ -167,6 +178,21 @@ public sealed class BeautySalonDbContext(
             entity.HasIndex(a => new { a.MasterId, a.StartDateTime })
                 .IsUnique();
         });
+
+        modelBuilder.Entity<Client>().HasData(DataSeed.Clients);
+        modelBuilder.Entity<Service>().HasData(DataSeed.Services);
+        modelBuilder.Entity<Specialization>().HasData(DataSeed.Specializations);
+
+        modelBuilder.Entity<Master>().HasData(DataSeed.Masters.Select(m => new
+        {
+            m.Id,
+            m.FullName,
+            m.Gender,
+            m.BirthDate,
+            m.PhoneNumber,
+            m.PassportNumber,
+            m.ExperienceYears
+        }));
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using BeautySalon.Application;
@@ -26,6 +27,14 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider
+        .GetRequiredService<BeautySalonDbContext>();
+
+    await db.Database.MigrateAsync();
+}
 
 app.MapDefaultEndpoints();
 
