@@ -52,7 +52,7 @@ public class AppointmentsController(
     }
 
     /// <summary>
-    /// Создаёт запись клиента на услугу.
+    /// Создает запись клиента на услугу.
     /// </summary>
     /// <param name="dto">Данные новой записи.</param>
     /// <param name="ct">Токен отмены запроса.</param>
@@ -82,7 +82,7 @@ public class AppointmentsController(
     /// Обновляет существующую запись клиента.
     /// </summary>
     /// <param name="id">Идентификатор записи.</param>
-    /// <param name="dto">Изменённые данные записи.</param>
+    /// <param name="dto">Измененные данные записи.</param>
     /// <param name="ct">Токен отмены запроса.</param>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

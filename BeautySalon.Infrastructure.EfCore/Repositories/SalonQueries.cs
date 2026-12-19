@@ -1,4 +1,5 @@
-﻿using BeautySalon.Domain.Interfaces;
+﻿using BeautySalon.Domain.Analytics;
+using BeautySalon.Domain.Interfaces;
 using BeautySalon.Domain.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,22 +69,35 @@ internal sealed class SalonQueries(BeautySalonDbContext db) : ISalonQueries
             .OrderByDescending(m => m.ExperienceYears).ThenBy(m => m.Id).ToListAsync(ct);
 
     /// <summary>
-    /// Возвращает расписание мастера на выбранный день.
+    /// Возвращает свободные интервалы между записями мастера за день.
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
     /// <param name="date">Дата посещения.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<(DateTime Start, TimeSpan Duration)>> ScheduleAsync(
+    public Task<List<FreeSlot>> FreeSlotsAsync(
         int masterId, DateOnly date, CancellationToken ct)
     {
         var start = date.ToDateTime(TimeOnly.MinValue);
         var end = date.ToDateTime(new TimeOnly(23, 59, 59, 999, 999));
-        return (from a in db.Appointments
-                join s in db.Services on a.ServiceId equals s.Id
-                where a.MasterId == masterId && a.StartDateTime >= start && a.StartDateTime <= end
-                orderby a.StartDateTime
-                select new ValueTuple<DateTime, TimeSpan>(a.StartDateTime, s.Duration))
-            .ToListAsync(ct);
+
+        // Время освобождения зависит от всех предыдущих сеансов, включая пересекающиеся.
+        return db.Database.SqlQuery<FreeSlot>($"""
+            SELECT BusyUntil AS StartsAt, NextStart AS EndsAt,
+                   TIMESTAMPDIFF(MINUTE, BusyUntil, NextStart) AS DurationMinutes
+            FROM (
+                SELECT a.start_date_time AS NextStart,
+                       MAX(ADDTIME(a.start_date_time, s.duration)) OVER (
+                           ORDER BY a.start_date_time
+                           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+                       ) AS BusyUntil
+                FROM appointments AS a
+                JOIN services AS s ON s.id = a.service_id
+                WHERE a.master_id = {masterId}
+                  AND a.start_date_time BETWEEN {start} AND {end}
+            ) AS schedule
+            WHERE BusyUntil < NextStart
+            ORDER BY NextStart
+            """).ToListAsync(ct);
     }
 
     /// <summary>
@@ -106,16 +120,20 @@ internal sealed class SalonQueries(BeautySalonDbContext db) : ISalonQueries
     /// <param name="start">Начало периода включительно.</param>
     /// <param name="until">Конец периода исключительно.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<(int Id, string Name, int Count)>> RepeatClientsAsync(
+    public Task<List<RepeatClientStats>> RepeatClientsAsync(
         DateTime start, DateTime until, CancellationToken ct) =>
-        (from a in db.Appointments
-         join c in db.Clients on a.ClientId equals c.Id
-         where a.StartDateTime >= start && a.StartDateTime < until
-         group a by new { c.Id, c.FullName } into visits
-         where visits.Count() > 1
-         orderby visits.Key.Id
-         select new ValueTuple<int, string, int>(visits.Key.Id, visits.Key.FullName, visits.Count()))
-        .ToListAsync(ct);
+        db.Database.SqlQuery<RepeatClientStats>($"""
+            SELECT c.id AS ClientId, c.full_name AS FullName,
+                   COUNT(*) AS AppointmentsCount,
+                   COUNT(*) - 1 AS RepeatCount,
+                   SUM(COUNT(*) - 1) OVER () AS TotalRepeats
+            FROM appointments AS a
+            JOIN clients AS c ON c.id = a.client_id
+            WHERE a.start_date_time >= {start} AND a.start_date_time < {until}
+            GROUP BY c.id, c.full_name
+            HAVING COUNT(*) > 1
+            ORDER BY c.id
+            """).ToListAsync(ct);
 
     /// <summary>
     /// Находит клиентов нескольких мастеров по возрастанию даты рождения.

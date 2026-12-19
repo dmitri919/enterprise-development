@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Design;
 namespace BeautySalon.Infrastructure.EfCore;
 
 /// <summary>
-/// Создаёт контекст для команд dotnet ef без запуска Aspire.
+/// Создает контекст для команд dotnet ef без запуска Aspire.
 /// </summary>
 public sealed class BeautySalonDbContextFactory
     : IDesignTimeDbContextFactory<BeautySalonDbContext>

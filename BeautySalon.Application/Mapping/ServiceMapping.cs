@@ -9,7 +9,7 @@ namespace BeautySalon.Application.Mapping;
 public static class ServiceMapping
 {
     /// <summary>
-    /// Создаёт DTO услуги с длительностью в минутах.
+    /// Создает DTO услуги с длительностью в минутах.
     /// </summary>
     /// <param name="service">Услуга салона.</param>
     public static ServiceDto ToDto(this Service service) =>
@@ -21,7 +21,7 @@ public static class ServiceMapping
             (int)service.Duration.TotalMinutes);
 
     /// <summary>
-    /// Создаёт услугу и преобразует длительность из минут в TimeSpan.
+    /// Создает услугу и преобразует длительность из минут в TimeSpan.
     /// </summary>
     /// <param name="dto">Данные услуги.</param>
     public static Service ToEntity(this CreateUpdateServiceDto dto) =>

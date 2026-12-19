@@ -80,7 +80,7 @@ public class CatalogController(
     /// Обновляет информацию об услуге.
     /// </summary>
     /// <param name="id">Идентификатор услуги.</param>
-    /// <param name="dto">Изменённые данные услуги.</param>
+    /// <param name="dto">Измененные данные услуги.</param>
     /// <param name="ct">Токен отмены запроса.</param>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

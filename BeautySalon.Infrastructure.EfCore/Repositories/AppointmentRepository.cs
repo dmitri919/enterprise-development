@@ -14,7 +14,7 @@ internal sealed class AppointmentRepository(BeautySalonDbContext db)
     /// <summary>
     /// Исключает пересечение записи с другими сеансами этого мастера.
     /// </summary>
-    /// <param name="entity">Новая или изменённая запись.</param>
+    /// <param name="entity">Новая или измененная запись.</param>
     /// <param name="ct">Токен отмены запроса.</param>
     protected override async Task ValidateScheduleAsync(
         Appointment entity,

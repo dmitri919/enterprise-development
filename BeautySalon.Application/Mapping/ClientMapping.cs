@@ -9,7 +9,7 @@ namespace BeautySalon.Application.Mapping;
 public static class ClientMapping
 {
     /// <summary>
-    /// Создаёт DTO на основе данных клиента.
+    /// Создает DTO на основе данных клиента.
     /// </summary>
     /// <param name="client">Клиент салона.</param>
     public static ClientDto ToDto(this Client client) =>
@@ -22,7 +22,7 @@ public static class ClientMapping
             client.LoyaltyPoints);
 
     /// <summary>
-    /// Создаёт клиента на основе данных запроса.
+    /// Создает клиента на основе данных запроса.
     /// </summary>
     /// <param name="dto">Данные клиента.</param>
     public static Client ToEntity(this CreateUpdateClientDto dto) =>

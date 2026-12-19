@@ -1,9 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace BeautySalon.Domain.Analytics;
 
-namespace BeautySalon.Domain.Analytics;
-
-internal class FreeSlot
-{
-}
+/// <summary>
+/// Свободное время между сеансами одного мастера.
+/// </summary>
+/// <param name="StartsAt">Начало свободного интервала.</param>
+/// <param name="EndsAt">Время следующей записи.</param>
+/// <param name="DurationMinutes">Число полных свободных минут.</param>
+public sealed record FreeSlot(
+    DateTime StartsAt,
+    DateTime EndsAt,
+    int DurationMinutes);

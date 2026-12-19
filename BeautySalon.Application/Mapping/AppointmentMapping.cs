@@ -9,7 +9,7 @@ namespace BeautySalon.Application.Mapping;
 public static class AppointmentMapping
 {
     /// <summary>
-    /// Создаёт DTO на основе записи клиента.
+    /// Создает DTO на основе записи клиента.
     /// </summary>
     /// <param name="appointment">Запись клиента на услугу.</param>
     public static AppointmentDto ToDto(this Appointment appointment) =>
@@ -22,7 +22,7 @@ public static class AppointmentMapping
             appointment.IsRegularClient);
 
     /// <summary>
-    /// Создаёт запись клиента на основе данных запроса.
+    /// Создает запись клиента на основе данных запроса.
     /// </summary>
     /// <param name="dto">Данные записи.</param>
     public static Appointment ToEntity(this CreateUpdateAppointmentDto dto) =>

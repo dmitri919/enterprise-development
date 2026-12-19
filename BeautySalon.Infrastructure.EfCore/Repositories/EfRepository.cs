@@ -55,7 +55,7 @@ internal class EfRepository<T>(BeautySalonDbContext db)
         Db.Set<T>().AnyAsync(predicate, ct);
 
     /// <summary>
-    /// Добавляет сущность и возвращает её с идентификатором из MySQL.
+    /// Добавляет сущность и возвращает ее с идентификатором из MySQL.
     /// </summary>
     /// <param name="entity">Добавляемая сущность.</param>
     /// <param name="ct">Токен отмены.</param>

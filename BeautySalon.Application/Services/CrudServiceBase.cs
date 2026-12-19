@@ -38,7 +38,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     protected abstract TDto ToDto(TEntity entity);
 
     /// <summary>
-    /// Создаёт сущность из данных запроса.
+    /// Создает сущность из данных запроса.
     /// </summary>
     /// <param name="dto">Входные данные.</param>
     protected abstract TEntity ToEntity(TCreateUpdateDto dto);
@@ -106,7 +106,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     }
 
     /// <summary>
-    /// Создаёт новый элемент.
+    /// Создает новый элемент.
     /// </summary>
     /// <param name="dto">Входные данные.</param>
     /// <param name="ct">Токен отмены запроса.</param>

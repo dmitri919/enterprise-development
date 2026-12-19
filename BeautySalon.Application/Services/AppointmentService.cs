@@ -30,7 +30,7 @@ public sealed class AppointmentService(
         entity.ToDto();
 
     /// <summary>
-    /// Создаёт запись клиента из данных запроса.
+    /// Создает запись клиента из данных запроса.
     /// </summary>
     /// <param name="dto">Данные запроса.</param>
     protected override Appointment ToEntity(

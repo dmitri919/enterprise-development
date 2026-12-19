@@ -70,9 +70,9 @@ internal sealed class InMemoryMasterRepository(
     /// <summary>
     /// Обновляет данные мастера и заменяет список его специализаций.
     /// </summary>
-    /// <param name="entity">Обновлённые данные мастера.</param>
+    /// <param name="entity">Обновленные данные мастера.</param>
     /// <returns>
-    /// <see langword="true"/>, если мастер найден и обновлён.
+    /// <see langword="true"/>, если мастер найден и обновлен.
     /// </returns>
     public bool Update(Master entity)
     {
@@ -92,7 +92,7 @@ internal sealed class InMemoryMasterRepository(
     /// </summary>
     /// <param name="id">Идентификатор мастера.</param>
     /// <returns>
-    /// <see langword="true"/>, если мастер удалён.
+    /// <see langword="true"/>, если мастер удален.
     /// </returns>
     public bool Delete(int id)
     {

@@ -1,4 +1,5 @@
-﻿using BeautySalon.Domain.Models;
+﻿using BeautySalon.Domain.Analytics;
+using BeautySalon.Domain.Models;
 
 namespace BeautySalon.Domain.Interfaces;
 
@@ -56,12 +57,12 @@ public interface ISalonQueries
         int years, CancellationToken ct);
 
     /// <summary>
-    /// Возвращает расписание мастера на выбранный день.
+    /// Возвращает свободные интервалы между записями мастера за день.
     /// </summary>
     /// <param name="masterId">Идентификатор мастера.</param>
     /// <param name="date">Дата посещения.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<(DateTime Start, TimeSpan Duration)>> ScheduleAsync(
+    public Task<List<FreeSlot>> FreeSlotsAsync(
         int masterId, DateOnly date, CancellationToken ct);
 
     /// <summary>
@@ -78,7 +79,7 @@ public interface ISalonQueries
     /// <param name="start">Начало периода включительно.</param>
     /// <param name="until">Конец периода исключительно.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<(int Id, string Name, int Count)>> RepeatClientsAsync(
+    public Task<List<RepeatClientStats>> RepeatClientsAsync(
         DateTime start, DateTime until, CancellationToken ct);
 
     /// <summary>

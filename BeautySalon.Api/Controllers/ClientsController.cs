@@ -52,7 +52,7 @@ public class ClientsController(
     }
 
     /// <summary>
-    /// Создаёт нового клиента.
+    /// Создает нового клиента.
     /// </summary>
     /// <param name="dto">Данные нового клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
@@ -80,7 +80,7 @@ public class ClientsController(
     /// Обновляет данные клиента.
     /// </summary>
     /// <param name="id">Идентификатор клиента.</param>
-    /// <param name="dto">Изменённые данные клиента.</param>
+    /// <param name="dto">Измененные данные клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

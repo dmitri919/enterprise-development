@@ -36,7 +36,7 @@ public interface IAnalyticsService
         CancellationToken ct);
 
     /// <summary>
-    /// Возвращает отчёт о повторных записях за последний месяц.
+    /// Возвращает отчет о повторных записях за последний месяц.
     /// </summary>
     /// <param name="ct">Токен отмены запроса.</param>
     public Task<RepeatAppointmentsReportDto> GetRepeatAppointmentsReportAsync(

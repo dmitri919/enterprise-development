@@ -29,7 +29,7 @@ public interface IRepository<T> where T : IEntity
     /// <summary>
     /// Обновляет сущность.
     /// </summary>
-    /// <param name="entity">Обновлённая сущность.</param>
+    /// <param name="entity">Обновленная сущность.</param>
     /// <returns>
     /// true, если сущность найдена и обновлена.
     /// </returns>

@@ -80,7 +80,7 @@ public class MastersController(
     /// Обновляет данные мастера.
     /// </summary>
     /// <param name="id">Идентификатор мастера.</param>
-    /// <param name="dto">Изменённые данные мастера.</param>
+    /// <param name="dto">Измененные данные мастера.</param>
     /// <param name="ct">Токен отмены запроса.</param>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

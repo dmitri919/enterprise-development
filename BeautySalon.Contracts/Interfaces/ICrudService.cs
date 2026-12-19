@@ -25,7 +25,7 @@ public interface ICrudService<TDto, TCreateUpdateDto>
         int id, CancellationToken ct);
 
     /// <summary>
-    /// Создаёт новый элемент.
+    /// Создает новый элемент.
     /// </summary>
     /// <param name="dto">Входные данные.</param>
     /// <param name="ct">Токен отмены запроса.</param>

@@ -5,14 +5,14 @@ using Microsoft.EntityFrameworkCore;
 namespace BeautySalon.Infrastructure.EfCore.Repositories;
 
 /// <summary>
-/// Сохраняет услуги с учётом уже назначенных сеансов.
+/// Сохраняет услуги с учетом уже назначенных сеансов.
 /// </summary>
 /// <param name="db">Контекст базы данных салона.</param>
 internal sealed class CatalogRepository(BeautySalonDbContext db)
     : ScheduleRepository<Service>(db)
 {
     /// <summary>
-    /// Запрещает увеличение длительности, если сеанс займёт время следующей записи.
+    /// Запрещает увеличение длительности, если сеанс займет время следующей записи.
     /// </summary>
     /// <param name="entity">Услуга с новой длительностью.</param>
     /// <param name="ct">Токен отмены запроса.</param>
@@ -40,7 +40,7 @@ internal sealed class CatalogRepository(BeautySalonDbContext db)
 
         if (overlaps)
             throw new ValidationException(
-                "Увеличение длительности услуги приведёт к пересечению записей.");
+                "Увеличение длительности услуги приведет к пересечению записей.");
     }
 }
 ~~~

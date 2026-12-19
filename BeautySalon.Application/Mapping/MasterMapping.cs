@@ -9,7 +9,7 @@ namespace BeautySalon.Application.Mapping;
 public static class MasterMapping
 {
     /// <summary>
-    /// Создаёт DTO на основе данных мастера.
+    /// Создает DTO на основе данных мастера.
     /// </summary>
     /// <param name="master">Мастер салона.</param>
     public static MasterDto ToDto(this Master master) =>
@@ -26,9 +26,9 @@ public static class MasterMapping
             master.ExperienceYears);
 
     /// <summary>
-    /// Создаёт мастера на основе данных запроса.
+    /// Создает мастера на основе данных запроса.
     /// Повторяющиеся специализации исключаются
-    /// без учёта регистра.
+    /// без учета регистра.
     /// </summary>
     /// <param name="dto">Данные мастера.</param>
     public static Master ToEntity(this CreateUpdateMasterDto dto) =>

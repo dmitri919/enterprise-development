@@ -33,7 +33,7 @@ public sealed class ClientService(
         entity.ToDto();
 
     /// <summary>
-    /// Создаёт клиента из данных запроса.
+    /// Создает клиента из данных запроса.
     /// </summary>
     /// <param name="dto">Данные запроса.</param>
     protected override Client ToEntity(CreateUpdateClientDto dto) =>

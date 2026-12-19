@@ -33,7 +33,7 @@ public sealed class MasterService(
         entity.ToDto();
 
     /// <summary>
-    /// Создаёт мастера из данных запроса.
+    /// Создает мастера из данных запроса.
     /// </summary>
     /// <param name="dto">Данные запроса.</param>
     protected override Master ToEntity(CreateUpdateMasterDto dto) =>

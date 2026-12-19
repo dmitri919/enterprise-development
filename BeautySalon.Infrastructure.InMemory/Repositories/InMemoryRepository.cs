@@ -15,7 +15,7 @@ public sealed class InMemoryRepository<T> : IRepository<T>
     private int _lastId;
 
     /// <summary>
-    /// Создаёт репозиторий и загружает начальные данные.
+    /// Создает репозиторий и загружает начальные данные.
     /// </summary>
     /// <param name="seed">Начальный набор сущностей.</param>
     public InMemoryRepository(IEnumerable<T>? seed = null)

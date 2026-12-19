@@ -31,7 +31,7 @@ public sealed class CatalogService(
         entity.ToDto();
 
     /// <summary>
-    /// Создаёт услугу из данных запроса.
+    /// Создает услугу из данных запроса.
     /// </summary>
     /// <param name="dto">Данные запроса.</param>
     protected override Service ToEntity(CreateUpdateServiceDto dto) =>
