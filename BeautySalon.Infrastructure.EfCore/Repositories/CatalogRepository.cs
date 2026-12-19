@@ -43,4 +43,3 @@ internal sealed class CatalogRepository(BeautySalonDbContext db)
                 "Увеличение длительности услуги приведет к пересечению записей.");
     }
 }
-~~~
