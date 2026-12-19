@@ -78,26 +78,34 @@ internal sealed class SalonQueries(BeautySalonDbContext db) : ISalonQueries
         int masterId, DateOnly date, CancellationToken ct)
     {
         var start = date.ToDateTime(TimeOnly.MinValue);
-        var end = date.ToDateTime(new TimeOnly(23, 59, 59, 999, 999));
+        var end = date.ToDateTime(TimeOnly.MaxValue);
 
-        // Время освобождения зависит от всех предыдущих сеансов, включая пересекающиеся.
-        return db.Database.SqlQuery<FreeSlot>($"""
-            SELECT BusyUntil AS StartsAt, NextStart AS EndsAt,
-                   TIMESTAMPDIFF(MINUTE, BusyUntil, NextStart) AS DurationMinutes
-            FROM (
-                SELECT a.start_date_time AS NextStart,
-                       MAX(ADDTIME(a.start_date_time, s.duration)) OVER (
-                           ORDER BY a.start_date_time
-                           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
-                       ) AS BusyUntil
-                FROM appointments AS a
-                JOIN services AS s ON s.id = a.service_id
-                WHERE a.master_id = {masterId}
-                  AND a.start_date_time BETWEEN {start} AND {end}
-            ) AS schedule
-            WHERE BusyUntil < NextStart
-            ORDER BY NextStart
-            """).ToListAsync(ct);
+        var schedule = db.Appointments.Where(a =>
+            a.MasterId == masterId &&
+            a.StartDateTime >= start && a.StartDateTime <= end);
+
+        var visits =
+            from a in schedule
+            join s in db.Services on a.ServiceId equals s.Id
+            select new
+            {
+                Start = a.StartDateTime,
+                End = a.StartDateTime.AddMinutes(
+                    s.Duration.Hours * 60 + s.Duration.Minutes)
+            };
+
+        return (
+            from next in schedule
+            from previous in visits
+            where previous.Start < next.StartDateTime
+            group previous by next.StartDateTime into earlier
+            where earlier.Max(v => v.End) < earlier.Key
+            orderby earlier.Key
+            select new FreeSlot(
+                earlier.Max(v => v.End),
+                earlier.Key,
+                EF.Functions.DateDiffMinute(earlier.Max(v => v.End), earlier.Key)))
+            .ToListAsync(ct);
     }
 
     /// <summary>
@@ -121,19 +129,26 @@ internal sealed class SalonQueries(BeautySalonDbContext db) : ISalonQueries
     /// <param name="until">Конец периода исключительно.</param>
     /// <param name="ct">Токен отмены запроса.</param>
     public Task<List<RepeatClientStats>> RepeatClientsAsync(
-        DateTime start, DateTime until, CancellationToken ct) =>
-        db.Database.SqlQuery<RepeatClientStats>($"""
-            SELECT c.id AS ClientId, c.full_name AS FullName,
-                   COUNT(*) AS AppointmentsCount,
-                   COUNT(*) - 1 AS RepeatCount,
-                   SUM(COUNT(*) - 1) OVER () AS TotalRepeats
-            FROM appointments AS a
-            JOIN clients AS c ON c.id = a.client_id
-            WHERE a.start_date_time >= {start} AND a.start_date_time < {until}
-            GROUP BY c.id, c.full_name
-            HAVING COUNT(*) > 1
-            ORDER BY c.id
-            """).ToListAsync(ct);
+        DateTime start, DateTime until, CancellationToken ct)
+    {
+        var counts = db.Appointments
+            .Where(a => a.StartDateTime >= start && a.StartDateTime < until)
+            .GroupBy(a => a.ClientId)
+            .Where(g => g.Count() > 1)
+            .Select(g => new { ClientId = g.Key, Count = g.Count() });
+
+        return (
+            from visits in counts
+            join client in db.Clients on visits.ClientId equals client.Id
+            orderby client.Id
+            select new RepeatClientStats(
+                client.Id,
+                client.FullName,
+                visits.Count,
+                visits.Count - 1,
+                counts.Sum(c => c.Count - 1)))
+            .ToListAsync(ct);
+    }
 
     /// <summary>
     /// Находит клиентов нескольких мастеров по возрастанию даты рождения.

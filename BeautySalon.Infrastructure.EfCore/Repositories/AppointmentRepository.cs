@@ -20,11 +20,7 @@ internal sealed class AppointmentRepository(BeautySalonDbContext db)
         Appointment entity,
         CancellationToken ct)
     {
-        var ids = await Db.Database.SqlQuery<int>(
-            $"SELECT id AS Value FROM masters WHERE id = {entity.MasterId} FOR UPDATE")
-            .ToListAsync(ct);
-
-        if (ids.Count == 0)
+        if (!await Db.Masters.AnyAsync(m => m.Id == entity.MasterId, ct))
             throw new ValidationException("Мастер не найден.");
 
         var duration = await Db.Services
