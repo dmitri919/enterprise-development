@@ -108,10 +108,10 @@ public partial class SeedData : Migration
                 { 20, 9 }
             });
 
-        var today = DateTime.Today;
+        var seedDate = new DateTime(2026, 12, 19);
 
         DateTime At(int daysAgo, int hour, int minute = 0) =>
-            today.AddDays(-daysAgo).AddHours(hour).AddMinutes(minute);
+            seedDate.AddDays(-daysAgo).AddHours(hour).AddMinutes(minute);
 
         migrationBuilder.InsertData(
             table: "appointments",
