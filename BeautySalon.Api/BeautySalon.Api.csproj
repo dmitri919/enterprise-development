@@ -7,6 +7,7 @@
   </PropertyGroup>
 	
   <ItemGroup>
+    <PackageReference Include="Aspire.Pomelo.EntityFrameworkCore.MySql" Version="13.6.5" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.5.2" />
   </ItemGroup>
@@ -14,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\BeautySalon.Application\BeautySalon.Application.csproj" />
 	<ProjectReference Include="..\BeautySalon.Contracts\BeautySalon.Contracts.csproj" />
+	<ProjectReference Include="..\BeautySalon.Infrastructure.EfCore\BeautySalon.Infrastructure.EfCore.csproj" />
 	<ProjectReference Include="..\BeautySalon.Infrastructure.InMemory\BeautySalon.Infrastructure.InMemory.csproj" />
 	<ProjectReference Include="..\BeautySalon.ServiceDefaults\BeautySalon.ServiceDefaults.csproj" />
   </ItemGroup>
