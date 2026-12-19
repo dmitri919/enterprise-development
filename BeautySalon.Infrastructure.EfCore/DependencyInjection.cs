@@ -25,7 +25,7 @@ public static class DependencyInjection
             MasterRepository>();
 
         services.AddScoped<IAsyncRepository<Service>,
-            EfRepository<Service>>();
+            CatalogRepository>();
 
         services.AddScoped<IAsyncRepository<Appointment>,
             AppointmentRepository>();
