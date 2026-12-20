@@ -29,18 +29,21 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// </summary>
     protected ILogger Logger { get; } = logger;
 
+    /// <summary>
+    /// Имя типа сущности для сообщений журнала.
+    /// </summary>
     private static string EntityName => typeof(TEntity).Name;
 
     /// <summary>
     /// Преобразует сущность в DTO.
     /// </summary>
-    /// <param name="entity">Сущность из базы данных.</param>
+    /// <param name="entity">Сущность для преобразования в DTO.</param>
     protected abstract TDto ToDto(TEntity entity);
 
     /// <summary>
-    /// Создает сущность из данных запроса.
+    /// Создаёт сущность из данных запроса.
     /// </summary>
-    /// <param name="dto">Входные данные.</param>
+    /// <param name="dto">Данные для создания или обновления сущности.</param>
     protected abstract TEntity ToEntity(TCreateUpdateDto dto);
 
     /// <summary>

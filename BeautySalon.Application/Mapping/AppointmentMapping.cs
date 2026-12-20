@@ -26,7 +26,7 @@ public static class AppointmentMapping
     }
 
     /// <summary>
-    /// Создает запись клиента на основе данных запроса.
+    /// Создаёт запись клиента на основе данных запроса.
     /// </summary>
     /// <param name="dto">Данные записи.</param>
     public static Appointment ToEntity(this CreateUpdateAppointmentDto dto) =>

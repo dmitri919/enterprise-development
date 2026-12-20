@@ -56,7 +56,7 @@ public class ClientsController(
     }
 
     /// <summary>
-    /// Создает нового клиента.
+    /// Создаёт нового клиента.
     /// </summary>
     /// <param name="dto">Данные нового клиента.</param>
     /// <param name="ct">Токен отмены запроса.</param>

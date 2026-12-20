@@ -56,7 +56,7 @@ public class AppointmentsController(
     }
 
     /// <summary>
-    /// Создает запись клиента на услугу.
+    /// Создаёт запись клиента на услугу.
     /// </summary>
     /// <param name="dto">Данные новой записи.</param>
     /// <param name="ct">Токен отмены запроса.</param>

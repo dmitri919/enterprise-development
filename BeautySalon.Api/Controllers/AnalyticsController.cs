@@ -86,7 +86,7 @@ public class AnalyticsController(
     }
 
     /// <summary>
-    /// Возвращает отчет о повторных записях за последний месяц.
+    /// Возвращает отчёт о повторных записях за последний месяц.
     /// </summary>
     /// <param name="ct">Токен отмены запроса.</param>
     [HttpGet("repeat-appointments")]

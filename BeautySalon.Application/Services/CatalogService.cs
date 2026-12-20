@@ -25,14 +25,14 @@ public sealed class CatalogService(
     /// <summary>
     /// Преобразует услугу в DTO.
     /// </summary>
-    /// <param name="entity">Доменная сущность.</param>
+    /// <param name="entity">Услуга из каталога салона.</param>
     protected override ServiceDto ToDto(Service entity) =>
         entity.ToDto();
 
     /// <summary>
-    /// Создает услугу из данных запроса.
+    /// Создаёт услугу из данных запроса.
     /// </summary>
-    /// <param name="dto">Данные запроса.</param>
+    /// <param name="dto">Данные для создания или изменения услуги.</param>
     protected override Service ToEntity(CreateUpdateServiceDto dto) =>
         dto.ToEntity();
 

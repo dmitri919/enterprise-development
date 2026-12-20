@@ -102,6 +102,10 @@ internal sealed class InMemoryMasterRepository(
         }
     }
 
+    /// <summary>
+    /// Исключает повторяющиеся названия и связывает мастера со специализациями из общего справочника.
+    /// </summary>
+    /// <param name="master">Мастер, список специализаций которого нужно обновить.</param>
     private void LinkSpecializations(Master master)
     {
         master.Specializations = master.Specializations
@@ -111,6 +115,11 @@ internal sealed class InMemoryMasterRepository(
             .ToList();
     }
 
+    /// <summary>
+    /// Находит специализацию по названию или добавляет её в справочник.
+    /// </summary>
+    /// <param name="name">Название специализации.</param>
+    /// <returns>Существующая или новая специализация.</returns>
     private Specialization GetOrAdd(string name)
     {
         if (_specializations.TryGetValue(name, out var existing))

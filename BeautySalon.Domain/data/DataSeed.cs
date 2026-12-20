@@ -14,14 +14,19 @@ public static class DataSeed
     private static DateTime Today => DateTime.Today;
 
     /// <summary>
-    /// Время сегодня.
+    /// Возвращает время начала приёма на сегодня.
     /// </summary>
+    /// <param name="hour">Час начала приёма.</param>
+    /// <param name="minute">Минута начала приёма. По умолчанию 0.</param>
     private static DateTime At(int hour, int minute = 0) =>
         Today.AddHours(hour).AddMinutes(minute);
 
     /// <summary>
-    /// Время дней назад.
+    /// Возвращает дату и время начала приёма, который состоялся несколько дней назад.
     /// </summary>
+    /// <param name="days">Сколько дней назад состоялся приём.</param>
+    /// <param name="hour">Час начала приёма.</param>
+    /// <param name="minute">Минута начала приёма. По умолчанию 0.</param>
     private static DateTime DaysAgo(int days, int hour, int minute = 0) =>
         Today.AddDays(-days).AddHours(hour).AddMinutes(minute);
 

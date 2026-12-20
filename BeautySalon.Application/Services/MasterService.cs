@@ -27,14 +27,14 @@ public sealed class MasterService(
     /// <summary>
     /// Преобразует данные мастера в DTO.
     /// </summary>
-    /// <param name="entity">Доменная сущность.</param>
+    /// <param name="entity">Мастер салона.</param>
     protected override MasterDto ToDto(Master entity) =>
         entity.ToDto();
 
     /// <summary>
-    /// Создает мастера из данных запроса.
+    /// Создаёт мастера из данных запроса.
     /// </summary>
-    /// <param name="dto">Данные запроса.</param>
+    /// <param name="dto">Данные для создания или изменения сведений о мастере.</param>
     protected override Master ToEntity(CreateUpdateMasterDto dto) =>
         dto.ToEntity();
 
