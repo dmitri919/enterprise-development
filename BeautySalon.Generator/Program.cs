@@ -19,6 +19,22 @@ builder.Services.AddOptions<GeneratorOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<AppointmentGenerator>();
 
+if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("nats")))
+    throw new InvalidOperationException("Не настроено подключение ConnectionStrings:nats.");
+
+builder.Services.AddOptions<PublisherOptions>()
+    .BindConfiguration("Nats")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.AddNatsClient("nats", configureOptions: opts => opts with
+{
+    RetryOnInitialConnect = true,
+    MaxReconnectRetry = -1,
+    ReconnectWaitMin = TimeSpan.FromSeconds(1),
+    ReconnectWaitMax = TimeSpan.FromSeconds(10)
+});
+builder.Services.AddSingleton<AppointmentPublisher>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();

@@ -14,7 +14,7 @@ var stream = builder.AddParameter("AppointmentStream");
 var subject = builder.AddParameter("AppointmentSubject");
 var consumer = builder.AddParameter("AppointmentConsumer");
 
-builder.AddProject<Projects.BeautySalon_Api>("beautysalon-api")
+var api = builder.AddProject<Projects.BeautySalon_Api>("beautysalon-api")
     .WithReference(database)
     .WithReference(nats)
     .WithEnvironment("Nats__Stream", stream)
@@ -22,6 +22,14 @@ builder.AddProject<Projects.BeautySalon_Api>("beautysalon-api")
     .WithEnvironment("Nats__Consumer", consumer)
     .WaitFor(database)
     .WaitFor(nats)
+    .WithHttpHealthCheck("/health");
+
+builder.AddProject<Projects.BeautySalon_Generator>("beautysalon-generator")
+    .WithReference(nats)
+    .WithEnvironment("Nats__Stream", stream)
+    .WithEnvironment("Nats__Subject", subject)
+    .WaitFor(nats)
+    .WaitFor(api)
     .WithHttpHealthCheck("/health");
 
 builder.Build().Run();
