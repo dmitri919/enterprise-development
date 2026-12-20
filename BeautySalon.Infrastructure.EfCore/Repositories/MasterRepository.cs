@@ -59,6 +59,12 @@ internal sealed class MasterRepository(BeautySalonDbContext db)
         return true;
     }
 
+    /// <summary>
+    /// Находит специализации по названию и создаёт объекты для тех, которых ещё нет в справочнике.
+    /// </summary>
+    /// <param name="requested">Специализации, указанные для мастера.</param>
+    /// <param name="ct">Токен отмены.</param>
+    /// <returns>Список специализаций без повторяющихся названий.</returns>
     private async Task<List<Specialization>> ResolveAsync(
         IEnumerable<Specialization> requested,
         CancellationToken ct)

@@ -11,6 +11,9 @@ namespace BeautySalon.Infrastructure.EfCore.Repositories;
 /// <param name="db">Контекст текущего запроса.</param>
 internal sealed class SalonQueries(BeautySalonDbContext db) : ISalonQueries
 {
+    /// <summary>
+    /// Запрос мастеров и их специализаций без отслеживания изменений.
+    /// </summary>
     private IQueryable<Master> Masters => db.Masters.AsNoTracking().Include(m => m.Specializations);
 
     /// <summary>
@@ -48,6 +51,10 @@ internal sealed class SalonQueries(BeautySalonDbContext db) : ISalonQueries
         db.Masters.AnyAsync(m =>
             m.PassportNumber == passportNumber && m.Id != exceptMasterId, ct);
 
+    /// <summary>
+    /// Дополняет записи именами клиентов и мастеров, а также сведениями об услугах.
+    /// </summary>
+    /// <param name="appointments">Исходный запрос записей на приём.</param>
     private IQueryable<AppointmentDetails> WithDetails(IQueryable<Appointment> appointments) =>
         from a in appointments.AsNoTracking()
         join client in db.Clients on a.ClientId equals client.Id

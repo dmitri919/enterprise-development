@@ -29,6 +29,9 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// </summary>
     protected ILogger Logger { get; } = logger;
 
+    /// <summary>
+    /// Имя типа сущности для сообщений журнала.
+    /// </summary>
     private static string EntityName => typeof(TEntity).Name;
 
     /// <summary>

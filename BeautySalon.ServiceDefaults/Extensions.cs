@@ -14,11 +14,21 @@ namespace BeautySalon.ServiceDefaults;
 // Adds common Aspire services: service discovery, resilience, health checks, and OpenTelemetry.
 // This project should be referenced by each service project in your solution.
 // To learn more about using this project, see https://aka.ms/aspire/service-defaults
+/// <summary>
+/// Методы расширения для общей настройки сервисов салона в Aspire.
+/// </summary>
 public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
 
+    /// <summary>
+    /// Настраивает телеметрию, проверки состояния, обнаружение сервисов
+    /// и обработку сбоев HTTP-запросов.
+    /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
+    /// <returns>Тот же построитель для дальнейшей настройки.</returns>
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.ConfigureOpenTelemetry();
@@ -45,6 +55,12 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>
+    /// Настраивает сбор журналов, метрик и трассировок через OpenTelemetry.
+    /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
+    /// <returns>Тот же построитель для дальнейшей настройки.</returns>
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.Logging.AddOpenTelemetry(logging =>
@@ -79,6 +95,13 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>
+    /// Включает экспорт телеметрии по протоколу OTLP, если задан адрес
+    /// в параметре <c>OTEL_EXPORTER_OTLP_ENDPOINT</c>.
+    /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
+    /// <returns>Тот же построитель для дальнейшей настройки.</returns>
     private static TBuilder AddOpenTelemetryExporters<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         var useOtlpExporter = !string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
@@ -98,6 +121,12 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>
+    /// Регистрирует проверку работоспособности приложения с меткой <c>live</c>.
+    /// </summary>
+    /// <typeparam name="TBuilder">Тип построителя приложения.</typeparam>
+    /// <param name="builder">Построитель приложения.</param>
+    /// <returns>Тот же построитель для дальнейшей настройки.</returns>
     public static TBuilder AddDefaultHealthChecks<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.Services.AddHealthChecks()
@@ -107,6 +136,12 @@ public static class Extensions
         return builder;
     }
 
+    /// <summary>
+    /// В среде разработки добавляет маршрут <c>/health</c> для всех проверок состояния
+    /// и <c>/alive</c> для проверок с меткой <c>live</c>.
+    /// </summary>
+    /// <param name="app">Веб-приложение салона.</param>
+    /// <returns>То же веб-приложение для дальнейшей настройки.</returns>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
         // Adding health checks endpoints to applications in non-development environments has security implications.
