@@ -10,6 +10,11 @@ var nats = builder.AddNats("nats")
     .WithJetStream()
     .WithDataVolume("beautysalon-nats-data");
 
+builder.AddContainer("nui", "ghcr.io/nats-nui/nui", "0.11.0")
+    .WithHttpEndpoint(targetPort: 31311)
+    .WithVolume("beautysalon-nui-data", "/db")
+    .WaitFor(nats);
+
 var stream = builder.AddParameter("AppointmentStream");
 var subject = builder.AddParameter("AppointmentSubject");
 var consumer = builder.AddParameter("AppointmentConsumer");
