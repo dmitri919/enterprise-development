@@ -24,12 +24,14 @@ public sealed class CatalogService(
     /// <summary>
     /// Преобразует услугу в DTO.
     /// </summary>
+    /// <param name="entity">Услуга из каталога салона.</param>
     protected override ServiceDto ToDto(Service entity) =>
         entity.ToDto();
 
     /// <summary>
     /// Создаёт услугу из данных запроса.
     /// </summary>
+    /// <param name="dto">Данные для создания или изменения услуги.</param>
     protected override Service ToEntity(CreateUpdateServiceDto dto) =>
         dto.ToEntity();
 
@@ -63,6 +65,7 @@ public sealed class CatalogService(
     /// <summary>
     /// Проверяет наличие записей перед удалением услуги.
     /// </summary>
+    /// <param name="id">Идентификатор удаляемой услуги.</param>
     protected override void ValidateDelete(int id)
     {
         if (appointmentRepository.GetAll().Any(a => a.ServiceId == id))

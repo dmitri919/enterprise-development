@@ -6,7 +6,7 @@ namespace BeautySalon.Contracts.Dtos;
 /// Мастер салона красоты.
 /// </summary>
 /// <param name="Id">Идентификатор мастера.</param>
-/// <param name="FullName">ФМО мастера.</param>
+/// <param name="FullName">ФИО мастера.</param>
 /// <param name="Gender">Пол мастера.</param>
 /// <param name="BirthDate">Дата рождения мастера.</param>
 /// <param name="PhoneNumber">Контактный телефон мастера.</param>

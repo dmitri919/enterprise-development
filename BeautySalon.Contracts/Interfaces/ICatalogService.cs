@@ -8,7 +8,9 @@ namespace BeautySalon.Contracts.Interfaces;
 public interface ICatalogService : ICrudService<ServiceDto, CreateUpdateServiceDto>
 {
     /// <summary>
-    /// Записи на услугу.
+    /// Возвращает записи на указанную услугу в хронологическом порядке.
     /// </summary>
+    /// <param name="serviceId">Идентификатор услуги.</param>
+    /// <returns>Список записей или <see langword="null"/>, если услуга не найдена.</returns>
     public IReadOnlyList<AppointmentDto>? GetAppointments(int serviceId);
 }

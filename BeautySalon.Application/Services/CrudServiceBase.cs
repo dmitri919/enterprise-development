@@ -29,16 +29,21 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// </summary>
     protected ILogger Logger { get; } = logger;
 
+    /// <summary>
+    /// Имя типа сущности для сообщений журнала.
+    /// </summary>
     private static string EntityName => typeof(TEntity).Name;
 
     /// <summary>
     /// Преобразует сущность в DTO.
     /// </summary>
+    /// <param name="entity">Сущность для преобразования в DTO.</param>
     protected abstract TDto ToDto(TEntity entity);
 
     /// <summary>
     /// Создаёт сущность из данных запроса.
     /// </summary>
+    /// <param name="dto">Данные для создания или обновления сущности.</param>
     protected abstract TEntity ToEntity(TCreateUpdateDto dto);
 
     /// <summary>
@@ -57,6 +62,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// <summary>
     /// Проверяет возможность удаления сущности.
     /// </summary>
+    /// <param name="id">Идентификатор удаляемой сущности.</param>
     protected virtual void ValidateDelete(int id)
     {
     }
@@ -78,6 +84,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// <summary>
     /// Возвращает сущность по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор искомой сущности.</param>
     public TDto? GetById(int id)
     {
         var entity = Repository.GetById(id);
@@ -97,6 +104,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// <summary>
     /// Проверяет данные и создаёт сущность.
     /// </summary>
+    /// <param name="dto">Данные новой сущности.</param>
     public TDto Create(TCreateUpdateDto dto)
     {
         Validate(dto, null);
@@ -113,6 +121,8 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// <summary>
     /// Обновляет существующую сущность.
     /// </summary>
+    /// <param name="id">Идентификатор обновляемой сущности.</param>
+    /// <param name="dto">Новые данные сущности.</param>
     public bool Update(int id, TCreateUpdateDto dto)
     {
         if (Repository.GetById(id) is null)
@@ -142,6 +152,7 @@ public abstract class CrudServiceBase<TEntity, TDto, TCreateUpdateDto>(
     /// <summary>
     /// Удаляет сущность после проверки связанных данных.
     /// </summary>
+    /// <param name="id">Идентификатор удаляемой сущности.</param>
     public bool Delete(int id)
     {
         if (Repository.GetById(id) is null)

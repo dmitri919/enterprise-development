@@ -5,12 +5,34 @@ using Xunit;
 
 namespace BeautySalon.Tests;
 
+/// <summary>
+/// Проверяет результаты аналитических LINQ-запросов на тестовых данных салона.
+/// </summary>
 public sealed class BeautySalonQueriesTests
 {
+    /// <summary>
+    /// Свободный интервал между приёмами мастера.
+    /// </summary>
+    /// <param name="Start">Начало свободного интервала.</param>
+    /// <param name="End">Конец свободного интервала.</param>
+    /// <param name="DurationMinutes">Продолжительность интервала в минутах.</param>
     private sealed record FreeSlot(DateTime Start, DateTime End, int DurationMinutes);
 
+    /// <summary>
+    /// Число записей клиентов на услугу.
+    /// </summary>
+    /// <param name="ServiceId">Идентификатор услуги.</param>
+    /// <param name="Name">Название услуги.</param>
+    /// <param name="AppointmentCount">Количество записей на услугу.</param>
     private sealed record ServicePopularity(int ServiceId, string Name, int AppointmentCount);
 
+    /// <summary>
+    /// Сведения о клиенте и количестве мастеров, к которым он записан.
+    /// </summary>
+    /// <param name="ClientId">Идентификатор клиента.</param>
+    /// <param name="FullName">ФИО клиента.</param>
+    /// <param name="BirthDate">Дата рождения клиента.</param>
+    /// <param name="MasterCount">Количество разных мастеров в записях клиента.</param>
     private sealed record ClientMasterInfo(
         int ClientId,
         string FullName,
@@ -18,7 +40,7 @@ public sealed class BeautySalonQueriesTests
         int MasterCount);
 
     /// <summary>
-    /// 1.Вывести информацию о всех мастерах, стаж работы которых не менее 5 лет.
+    /// Проверяет выборку мастеров со стажем не менее пяти лет.
     /// </summary>
     [Fact]
     public void Masters_WithExperienceAtLeastFive_AreReturned()
@@ -39,7 +61,7 @@ public sealed class BeautySalonQueriesTests
     }
 
     /// <summary>
-    /// 2.Вывести информацию о всех окошках 💅 выбранного мастера.
+    /// Проверяет начало, конец и длительность свободных интервалов в расписании мастера на сегодня.
     /// </summary>
     [Fact]
     public void FreeSlots_ForSelectedMasterToday_AreReturnedBetweenAppointments()
@@ -85,7 +107,7 @@ public sealed class BeautySalonQueriesTests
     }
 
     /// <summary>
-    /// 3.Вывести топ 5 наиболее популярных услуг.
+    /// Проверяет состав и порядок пяти самых популярных услуг по числу записей.
     /// </summary>
     [Fact]
     public void Top5_PopularServices_AreReturnedByAppointmentCount()
@@ -116,7 +138,7 @@ public sealed class BeautySalonQueriesTests
     }
 
     /// <summary>
-    /// 4.Вывести информацию о количестве повторных записей клиентов за последний месяц.
+    /// Проверяет, что при подсчёте повторных записей за последний месяц первая запись каждого клиента исключается.
     /// </summary>
     [Fact]
     public void RepeatAppointments_LastMonth_AreCounted()
@@ -151,7 +173,7 @@ public sealed class BeautySalonQueriesTests
     }
 
     /// <summary>
-    /// 5. Вывести информацию о клиентах, записанных к нескольким мастерам, упорядочить по дате рождения.
+    /// Проверяет, что клиенты нескольких мастеров упорядочены по дате рождения.
     /// </summary>
     [Fact]
     public void Clients_BookedToSeveralMasters_AreOrderedByBirthDate()

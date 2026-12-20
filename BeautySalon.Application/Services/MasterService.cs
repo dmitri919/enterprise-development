@@ -28,12 +28,14 @@ public sealed class MasterService(
     /// <summary>
     /// Преобразует данные мастера в DTO.
     /// </summary>
+    /// <param name="entity">Мастер салона.</param>
     protected override MasterDto ToDto(Master entity) =>
         entity.ToDto();
 
     /// <summary>
     /// Создаёт мастера из данных запроса.
     /// </summary>
+    /// <param name="dto">Данные для создания или изменения сведений о мастере.</param>
     protected override Master ToEntity(CreateUpdateMasterDto dto) =>
         dto.ToEntity();
 
@@ -41,6 +43,10 @@ public sealed class MasterService(
     /// Проверяет дату рождения, специализации
     /// и уникальность номера паспорта мастера.
     /// </summary>
+    /// <param name="dto">Проверяемые данные мастера.</param>
+    /// <param name="updatingId">
+    /// Идентификатор мастера при обновлении или <see langword="null"/> при создании.
+    /// </param>
     protected override void Validate(
         CreateUpdateMasterDto dto,
         int? updatingId)

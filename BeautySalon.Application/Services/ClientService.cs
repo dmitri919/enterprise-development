@@ -28,18 +28,24 @@ public sealed class ClientService(
     /// <summary>
     /// Преобразует данные клиента в DTO.
     /// </summary>
+    /// <param name="entity">Клиент салона.</param>
     protected override ClientDto ToDto(Client entity) =>
         entity.ToDto();
 
     /// <summary>
     /// Создаёт клиента из данных запроса.
     /// </summary>
+    /// <param name="dto">Данные для создания или изменения сведений о клиенте.</param>
     protected override Client ToEntity(CreateUpdateClientDto dto) =>
         dto.ToEntity();
 
     /// <summary>
     /// Проверяет корректность даты рождения клиента.
     /// </summary>
+    /// <param name="dto">Проверяемые данные клиента.</param>
+    /// <param name="updatingId">
+    /// Идентификатор клиента при обновлении или <see langword="null"/> при создании.
+    /// </param>
     protected override void Validate(
         CreateUpdateClientDto dto,
         int? updatingId)

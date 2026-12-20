@@ -45,12 +45,14 @@ public sealed class InMemoryRepository<T> : IRepository<T>
     /// <summary>
     /// Возвращает сущность по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор искомой сущности.</param>
     public T? GetById(int id) =>
         _items.GetValueOrDefault(id);
 
     /// <summary>
     /// Добавляет сущность с новым идентификатором.
     /// </summary>
+    /// <param name="entity">Сущность, которой репозиторий присвоит идентификатор.</param>
     public T Add(T entity)
     {
         var id = Interlocked.Increment(ref _lastId);
@@ -64,6 +66,7 @@ public sealed class InMemoryRepository<T> : IRepository<T>
     /// <summary>
     /// Обновляет существующую сущность.
     /// </summary>
+    /// <param name="entity">Обновлённая сущность с прежним идентификатором.</param>
     public bool Update(T entity)
     {
         if (!_items.ContainsKey(entity.Id))
@@ -77,6 +80,7 @@ public sealed class InMemoryRepository<T> : IRepository<T>
     /// <summary>
     /// Удаляет сущность по идентификатору.
     /// </summary>
+    /// <param name="id">Идентификатор удаляемой сущности.</param>
     public bool Delete(int id) =>
         _items.TryRemove(id, out _);
 }

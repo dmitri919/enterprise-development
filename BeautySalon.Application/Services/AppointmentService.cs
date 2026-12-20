@@ -29,12 +29,14 @@ public sealed class AppointmentService(
     /// <summary>
     /// Преобразует запись клиента в DTO.
     /// </summary>
+    /// <param name="entity">Запись клиента на услугу.</param>
     protected override AppointmentDto ToDto(Appointment entity) =>
         entity.ToDto();
 
     /// <summary>
     /// Создаёт запись клиента из данных запроса.
     /// </summary>
+    /// <param name="dto">Данные для создания или изменения записи.</param>
     protected override Appointment ToEntity(
         CreateUpdateAppointmentDto dto) =>
         dto.ToEntity();
