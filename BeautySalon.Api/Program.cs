@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using BeautySalon.Application;
 using BeautySalon.Domain.Exceptions;
 using BeautySalon.Infrastructure.EfCore;
+using BeautySalon.Infrastructure.Nats;
 using BeautySalon.ServiceDefaults;
 using Scalar.AspNetCore;
 
@@ -18,6 +19,7 @@ builder.AddMySqlDbContext<BeautySalonDbContext>(
 
 builder.Services.AddApplication();
 builder.Services.AddEfCoreInfrastructure();
+builder.AddAppointmentConsumer();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>

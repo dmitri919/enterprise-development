@@ -17,6 +17,7 @@
 		<ProjectReference Include="..\BeautySalon.Application\BeautySalon.Application.csproj" />
 		<ProjectReference Include="..\BeautySalon.Contracts\BeautySalon.Contracts.csproj" />
 		<ProjectReference Include="..\BeautySalon.Infrastructure.EfCore\BeautySalon.Infrastructure.EfCore.csproj" />
+		<ProjectReference Include="..\BeautySalon.Infrastructure.Nats\BeautySalon.Infrastructure.Nats.csproj" />
 		<ProjectReference Include="..\BeautySalon.ServiceDefaults\BeautySalon.ServiceDefaults.csproj" />
 	</ItemGroup>
 
