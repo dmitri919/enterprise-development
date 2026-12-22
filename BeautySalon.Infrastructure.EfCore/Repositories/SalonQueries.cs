@@ -138,38 +138,53 @@ internal sealed class SalonQueries(BeautySalonDbContext db) : ISalonQueries
     /// <param name="masterId">Идентификатор мастера.</param>
     /// <param name="date">Дата посещения.</param>
     /// <param name="ct">Токен отмены запроса.</param>
-    public Task<List<FreeSlot>> FreeSlotsAsync(
-        int masterId, DateOnly date, CancellationToken ct)
+    /// <returns>Список свободных интервалов между приёмами.</returns>
+    public async Task<List<FreeSlot>> FreeSlotsAsync(
+        int masterId,
+        DateOnly date,
+        CancellationToken ct)
     {
         var start = date.ToDateTime(TimeOnly.MinValue);
         var end = date.ToDateTime(TimeOnly.MaxValue);
 
-        var schedule = db.Appointments.Where(a =>
-            a.MasterId == masterId &&
-            a.StartDateTime >= start && a.StartDateTime <= end);
-
-        var visits =
-            from a in schedule
+        var visits = await (
+            from a in db.Appointments
             join s in db.Services on a.ServiceId equals s.Id
+            where a.MasterId == masterId
+                  && a.StartDateTime >= start
+                  && a.StartDateTime <= end
+            orderby a.StartDateTime
             select new
             {
                 Start = a.StartDateTime,
-                End = a.StartDateTime.AddMinutes(
-                    s.Duration.Hours * 60 + s.Duration.Minutes)
-            };
-
-        return (
-            from next in schedule
-            from previous in visits
-            where previous.Start < next.StartDateTime
-            group previous by next.StartDateTime into earlier
-            where earlier.Max(v => v.End) < earlier.Key
-            orderby earlier.Key
-            select new FreeSlot(
-                earlier.Max(v => v.End),
-                earlier.Key,
-                EF.Functions.DateDiffMinute(earlier.Max(v => v.End), earlier.Key)))
+                s.Duration
+            })
             .ToListAsync(ct);
+
+        var result = new List<FreeSlot>();
+
+        DateTime? busyUntil = null;
+
+        foreach (var visit in visits)
+        {
+            if (busyUntil is DateTime previous &&
+                previous < visit.Start)
+            {
+                result.Add(new FreeSlot(
+                    previous,
+                    visit.Start,
+                    (int)(visit.Start - previous).TotalMinutes));
+            }
+
+            var finish = visit.Start + visit.Duration;
+
+            if (busyUntil is null || finish > busyUntil)
+            {
+                busyUntil = finish;
+            }
+        }
+
+        return result;
     }
 
     /// <summary>
