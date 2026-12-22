@@ -44,12 +44,13 @@ internal sealed class AppointmentRepository(BeautySalonDbContext db)
             from a in Db.Appointments
             join s in Db.Services on a.ServiceId equals s.Id
             where a.MasterId == entity.MasterId
-                && a.Id != entity.Id
-                && a.StartDateTime < end
-                && a.StartDateTime.AddMinutes(
-                    s.Duration.Hours * 60 +
-                    s.Duration.Minutes) > start
-            select a.Id).AnyAsync(ct);
+                  && a.Id != entity.Id
+                  && a.StartDateTime < end
+                  && BeautySalonDbContext.AddTime(
+                      a.StartDateTime,
+                      s.Duration) > start
+            select a.Id)
+            .AnyAsync(ct);
 
         if (overlaps)
         {

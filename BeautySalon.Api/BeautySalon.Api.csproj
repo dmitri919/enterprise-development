@@ -8,7 +8,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Aspire.Pomelo.EntityFrameworkCore.MySql" Version="13.6.5" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
 		<PackageReference Include="Scalar.AspNetCore" Version="3.5.2" />
 	</ItemGroup>

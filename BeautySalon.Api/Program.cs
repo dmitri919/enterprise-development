@@ -12,9 +12,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
-builder.AddMySqlDbContext<BeautySalonDbContext>(
-    "beautysalon",
-    settings => settings.ServerVersion = "8.4.0");
+var connectionString = builder.Configuration
+    .GetConnectionString("beautysalon")
+    ?? throw new InvalidOperationException(
+        "Не задана строка подключения beautysalon.");
+
+builder.Services.AddDbContext<BeautySalonDbContext>(
+    options => options.UseMySQL(connectionString));
 
 builder.Services.AddApplication();
 builder.Services.AddEfCoreInfrastructure();

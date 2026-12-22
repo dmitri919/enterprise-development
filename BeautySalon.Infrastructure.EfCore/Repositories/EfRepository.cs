@@ -2,7 +2,7 @@
 using BeautySalon.Domain.Exceptions;
 using BeautySalon.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using MySqlConnector;
+using MySql.Data.MySqlClient;
 
 namespace BeautySalon.Infrastructure.EfCore.Repositories;
 
@@ -134,7 +134,7 @@ internal class EfRepository<T>(BeautySalonDbContext db)
         catch (DbUpdateException ex) when (
             ex.InnerException is MySqlException
             {
-                ErrorCode: MySqlErrorCode.DuplicateKeyEntry
+                Number: 1062
             })
         {
             throw new ConflictException(
@@ -143,7 +143,7 @@ internal class EfRepository<T>(BeautySalonDbContext db)
         catch (DbUpdateException ex) when (
             ex.InnerException is MySqlException
             {
-                ErrorCode: MySqlErrorCode.RowIsReferenced2
+                Number: 1451
             })
         {
             throw new ConflictException(
@@ -152,7 +152,7 @@ internal class EfRepository<T>(BeautySalonDbContext db)
         catch (DbUpdateException ex) when (
             ex.InnerException is MySqlException
             {
-                ErrorCode: MySqlErrorCode.NoReferencedRow2
+                Number: 1452
             })
         {
             throw new ValidationException(

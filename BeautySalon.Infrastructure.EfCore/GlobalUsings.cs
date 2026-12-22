@@ -1,0 +1,1 @@
+﻿global using MySql.EntityFrameworkCore.Extensions;

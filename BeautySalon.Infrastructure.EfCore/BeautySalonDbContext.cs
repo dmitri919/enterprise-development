@@ -220,4 +220,18 @@ public sealed class BeautySalonDbContext(
             .HasColumnName("phone_number")
             .HasMaxLength(12);
     }
+
+    /// <summary>
+    /// Складывает дату начала и продолжительность услуги в MySQL.
+    /// </summary>
+    /// <param name="start">Время начала приёма.</param>
+    /// <param name="duration">Продолжительность услуги.</param>
+    /// <returns>Время окончания приёма.</returns>
+    [DbFunction("ADDTIME", IsBuiltIn = true)]
+    public static DateTime AddTime(
+        DateTime start,
+        TimeSpan duration)
+    {
+        throw new NotSupportedException();
+    }
 }

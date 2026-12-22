@@ -16,9 +16,15 @@ public sealed class BeautySalonDbContextFactory
     /// <returns>Контекст базы данных салона.</returns>
     public BeautySalonDbContext CreateDbContext(string[] args)
     {
-        var options = new DbContextOptionsBuilder<BeautySalonDbContext>();
+        var options =
+            new DbContextOptionsBuilder<BeautySalonDbContext>();
 
-        options.UseMySql(new MySqlServerVersion(new Version(8, 4, 0)));
+        var connectionString =
+            Environment.GetEnvironmentVariable(
+                "ConnectionStrings__beautysalon")
+            ?? "Server=localhost;Database=beautysalon;";
+
+        options.UseMySQL(connectionString);
 
         return new BeautySalonDbContext(options.Options);
     }

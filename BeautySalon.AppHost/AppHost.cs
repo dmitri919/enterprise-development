@@ -2,7 +2,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var mysql = builder.AddMySql("mysql")
     .WithImageTag("8.4")
-    .WithDataVolume("beautysalon-mysql-data");
+    .WithDataVolume("beautysalon-mysql-data-ef10");
 
 var database = mysql.AddDatabase("beautysalon");
 
